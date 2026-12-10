@@ -10,16 +10,28 @@ const ROBO = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegr
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
+    const ehPainel = url.pathname === '/painel' || url.pathname.startsWith('/painel/');
+    const noHostDoPainel = Boolean(env.PAINEL_HOST) && url.hostname === env.PAINEL_HOST;
+
+    // O painel abre só no endereço protegido pelo Access (workers.dev).
+    // Quem digitar quatitrilheiro.com.br/painel é levado para lá.
+    if (ehPainel && env.PAINEL_HOST && !noHostDoPainel) {
+      return Response.redirect(`https://${env.PAINEL_HOST}${url.pathname}${url.search}`, 302);
+    }
+    // No endereço do painel, o resto do site manda para o domínio próprio (evita site duplicado).
+    if (noHostDoPainel && !ehPainel) {
+      return Response.redirect(`${env.SITE_URL}${url.pathname}${url.search}`, 301);
+    }
 
     // Link de saída: /ir/<produto>/<loja>?de=<origem>
     if (url.pathname.startsWith('/ir/')) return saida(req, env, ctx, url);
 
-    // Painel com senha
-    if (url.pathname === '/painel' || url.pathname.startsWith('/painel/')) {
+    // Painel
+    if (ehPainel) {
       if (accessLigado(env)) {
         // Login por código no e-mail (Cloudflare Access).
         if (!(await emailDoAccess(req, env))) {
-          return new Response('Acesso negado: entre pelo login do Cloudflare Access em quatitrilheiro.com.br/painel.', {
+          return new Response('Acesso negado: entre em quatitrilheiro.com.br/painel e faça o login com o código enviado ao seu e-mail.', {
             status: 403,
             headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
           });

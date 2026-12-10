@@ -3,6 +3,7 @@ export interface Env {
   DB: D1Database;
   SITE_URL: string;
   // Cloudflare Access (login por código no e-mail). Ficam no wrangler.jsonc, não são segredos.
+  PAINEL_HOST?: string; // endereço onde o painel abre (workers.dev protegido pelo Access)
   ACCESS_TEAM_DOMAIN?: string; // ex.: https://quatitrilheiro.cloudflareaccess.com
   ACCESS_AUD?: string; // "Application Audience (AUD) Tag" do aplicativo no Access
   PAINEL_EMAILS?: string; // e-mails liberados, separados por vírgula
