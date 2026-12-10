@@ -1,0 +1,46 @@
+---
+import { selos, type Selo } from '../lib/catalogo';
+interface Props {
+  selo: Selo;
+}
+const { selo } = Astro.props;
+const info = selos[selo];
+---
+
+<span class={`selo selo-${selo}`} title={info.explica}>
+  <span class="sr">Veredito do Quati: </span>{info.texto}
+</span>
+
+<style>
+  .selo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem 0.25rem 0.5rem;
+    border-radius: 999px;
+    background: var(--branco);
+    border: 1.5px solid currentColor;
+    line-height: 1.2;
+  }
+  .selo::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .selo-aprovado {
+    color: var(--selo-aprovado);
+  }
+  .selo-vale-o-preco {
+    color: var(--selo-vale);
+  }
+  .selo-atencao {
+    color: var(--selo-atencao);
+  }
+  .selo-nao-compraria {
+    color: var(--selo-nao);
+  }
+</style>

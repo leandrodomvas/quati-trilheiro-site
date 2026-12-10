@@ -1,0 +1,72 @@
+---
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/montserrat/latin-400.css';
+import '@fontsource/montserrat/latin-600.css';
+import '@fontsource/montserrat/latin-700.css';
+import '../styles/global.css';
+import Cabecalho from '../components/Cabecalho.astro';
+import Rodape from '../components/Rodape.astro';
+import { site } from '../lib/site';
+import { modoExemplo } from '../lib/catalogo';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  semIndexar?: boolean;
+}
+const { titulo, descricao = site.descricao, semIndexar = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${site.nome}` : `${site.nome} | Achados de trilha e camping leve`;
+const canonico = new URL(Astro.url.pathname, site.url).href;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonico} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#1f3b2d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.nome} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonico} />
+    {(semIndexar || modoExemplo) && <meta name="robots" content="noindex" />}
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    {modoExemplo && (
+      <div class="faixa-exemplo" role="note">
+        Prévia com produtos de exemplo. Os produtos e preços de verdade entram com o vídeo 1.
+      </div>
+    )}
+    <Cabecalho />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Rodape />
+  </body>
+</html>
+
+<style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+  }
+  .faixa-exemplo {
+    background: #fff2d6;
+    color: #6b4a00;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.45rem 1rem;
+  }
+</style>

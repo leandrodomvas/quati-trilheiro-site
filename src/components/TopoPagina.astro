@@ -1,0 +1,67 @@
+---
+import Contornos from './Contornos.astro';
+interface Props {
+  titulo: string;
+  texto?: string;
+  caminho?: { nome: string; href: string }[];
+}
+const { titulo, texto, caminho = [] } = Astro.props;
+---
+
+<section class="topo-pagina">
+  <Contornos />
+  <div class="envelope topo-pagina-conteudo">
+    {caminho.length > 0 && (
+      <nav aria-label="Você está em" class="caminho">
+        <ol>
+          <li><a href="/">Início</a></li>
+          {caminho.map((c) => (
+            <li><a href={c.href}>{c.nome}</a></li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <h1>{titulo}</h1>
+    {texto && <p>{texto}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .topo-pagina {
+    position: relative;
+    overflow: hidden;
+    background: var(--musgo);
+    color: var(--branco);
+    padding: clamp(2rem, 5vw, 3.25rem) 0;
+  }
+  .topo-pagina-conteudo {
+    position: relative;
+  }
+  .topo-pagina h1 {
+    font-size: clamp(2rem, 4.5vw, 3.1rem);
+    max-width: 22ch;
+  }
+  .topo-pagina p {
+    margin-top: 0.75rem;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 60ch;
+  }
+  .caminho ol {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+  }
+  .caminho li + li::before {
+    content: '/';
+    margin-right: 0.4rem;
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .caminho a {
+    color: rgba(255, 255, 255, 0.8);
+  }
+</style>

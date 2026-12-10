@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Site de achados do canal Quati Trilheiro.
+  // O Astro gera as páginas em ./dist e este Worker fica na frente:
+  // conta os cliques (/ir/...), mostra o painel (/painel) e coloca o preço do dia nas páginas.
+  "name": "quati-trilheiro",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    // O Worker só roda nas páginas e nas rotas dinâmicas; CSS, fontes e imagens saem direto do CDN.
+    "run_worker_first": ["/*", "!/_astro/*", "!/img/*", "!/favicon.svg", "!/robots.txt", "!/busca.json"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "quati-trilheiro",
+      "database_id": "8c690256-2877-443b-9e62-df16c76885b2"
+    }
+  ],
+  // Atualiza os preços a cada 4 horas (horário UTC).
+  "triggers": {
+    "crons": ["17 */4 * * *"]
+  },
+  "vars": {
+    "SITE_URL": "https://quatitrilheiro.com.br"
+  },
+  "observability": {
+    "enabled": true
+  }
+  // Segredos (configurar no painel da Cloudflare, nunca aqui):
+  // PAINEL_SENHA, SHOPEE_APP_ID, SHOPEE_SECRET, ML_CLIENT_ID, ML_CLIENT_SECRET
+}

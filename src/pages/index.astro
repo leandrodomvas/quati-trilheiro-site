@@ -1,0 +1,189 @@
+---
+import Base from '../layouts/Base.astro';
+import Contornos from '../components/Contornos.astro';
+import TrilhaCategorias from '../components/TrilhaCategorias.astro';
+import CartaoProduto from '../components/CartaoProduto.astro';
+import Selo from '../components/Selo.astro';
+import {
+  produtos,
+  produtosDoVideo,
+  videosComProdutos,
+  selos,
+  type Selo as SeloT,
+} from '../lib/catalogo';
+import { site } from '../lib/site';
+
+const temProdutos = produtos.length > 0;
+// Vídeo mais recente que tem produtos (o último da lista de vídeos).
+const videoRecente = videosComProdutos().at(-1);
+const doVideo = videoRecente ? produtosDoVideo(videoRecente.slug) : [];
+// Os demais produtos (sem repetir os do vídeo recente), mais novos primeiro.
+const outros = produtos
+  .filter((p) => !doVideo.includes(p))
+  .sort((a, b) => b.adicionadoEm.localeCompare(a.adicionadoEm));
+const listaSelos = Object.keys(selos) as SeloT[];
+---
+
+<Base>
+  <section class="topo">
+    <Contornos />
+    <div class="envelope topo-conteudo">
+      <div class="topo-texto">
+        <h1>Achados de trilha que o Quati já comparou</h1>
+        <p class="topo-sub">
+          Cada produto daqui apareceu num vídeo do canal, com o veredito do Quati, o link da loja e o preço
+          conferido nas últimas horas.
+        </p>
+        <div class="topo-acoes">
+          {temProdutos ? (
+            <>
+              <a class="botao" href="#achados">Ver os achados</a>
+              <a class="botao botao-claro" href="/busca/">Buscar um produto</a>
+            </>
+          ) : (
+            <a class="botao" href={site.canal} rel="noopener">Ver o canal no YouTube</a>
+          )}
+        </div>
+      </div>
+      <TrilhaCategorias />
+    </div>
+  </section>
+
+  {!temProdutos && (
+    <section class="secao">
+      <div class="envelope vazio">
+        <h2>Os primeiros achados chegam com o primeiro vídeo</h2>
+        <p>
+          O canal está no começo. Assim que o primeiro vídeo for ao ar, os produtos comparados nele aparecem aqui,
+          com o link e o preço do dia.
+        </p>
+      </div>
+    </section>
+  )}
+
+  {videoRecente && (
+    <section class="secao" id="achados">
+      <div class="envelope">
+        <div class="cabeca-secao">
+          <div>
+            <h2>Do vídeo mais recente</h2>
+            <p>{videoRecente.titulo}</p>
+          </div>
+          <a href={`/video/${videoRecente.slug}/`}>Ver todos os produtos deste vídeo</a>
+        </div>
+        <div class="grade-produtos">
+          {doVideo.slice(0, 8).map((p) => <CartaoProduto produto={p} origem="inicio-video" mostrarVideo={false} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {outros.length > 0 && (
+    <section class="secao secao-liquen" id={videoRecente ? undefined : 'achados'}>
+      <div class="envelope">
+        <div class="cabeca-secao">
+          <div>
+            <h2>{videoRecente ? 'Mais achados' : 'Todos os achados'}</h2>
+            <p>Para ver por categoria, use a trilha de categorias lá em cima.</p>
+          </div>
+        </div>
+        <div class="grade-produtos">
+          {outros.slice(0, 12).map((p) => <CartaoProduto produto={p} origem="inicio-mais" />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="secao como">
+    <div class="envelope como-grade">
+      <div>
+        <h2>Como o Quati escolhe</h2>
+        <p class="como-intro">
+          O Quati não recebe produto das marcas para falar bem. Ele compara ficha técnica, avaliações de quem
+          comprou, testes de especialistas e reclamações, e diz o que acha.
+        </p>
+      </div>
+      <dl class="como-selos">
+        {listaSelos.map((s) => (
+          <div>
+            <dt><Selo selo={s} /></dt>
+            <dd>{selos[s].explica}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .topo {
+    position: relative;
+    overflow: hidden;
+    background: var(--musgo);
+    color: var(--branco);
+    padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2rem, 4vw, 3rem);
+  }
+  .topo-conteudo {
+    position: relative;
+  }
+  .topo-texto {
+    max-width: 44rem;
+  }
+  .topo-sub {
+    margin-top: 1rem;
+    font-size: 1.08rem;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 52ch;
+  }
+  .topo-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .botao-claro {
+    background: transparent;
+    color: var(--branco);
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+  .botao-claro:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .vazio {
+    max-width: 46rem;
+  }
+  .vazio p {
+    margin-top: 0.75rem;
+    color: var(--tinta-suave);
+  }
+  .como-grade {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 2rem 3rem;
+    align-items: start;
+  }
+  .como-intro {
+    margin-top: 0.85rem;
+    color: var(--tinta-suave);
+    max-width: 48ch;
+  }
+  .como-selos {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 1.5rem;
+  }
+  .como-selos dd {
+    margin: 0.45rem 0 0;
+    font-size: 0.92rem;
+    color: var(--tinta-suave);
+  }
+  @media (max-width: 760px) {
+    .como-grade {
+      grid-template-columns: 1fr;
+    }
+    .como-selos {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

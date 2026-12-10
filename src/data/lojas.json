@@ -1,0 +1,7 @@
+{
+  "shopee": { "nome": "Shopee", "botao": "Ver na Shopee", "precoAutomatico": true },
+  "mercadolivre": { "nome": "Mercado Livre", "botao": "Ver no Mercado Livre", "precoAutomatico": true },
+  "amazon": { "nome": "Amazon", "botao": "Ver na Amazon", "precoAutomatico": false },
+  "decathlon": { "nome": "Decathlon", "botao": "Ver na Decathlon", "precoAutomatico": false },
+  "outra": { "nome": "Loja oficial", "botao": "Ver na loja oficial", "precoAutomatico": false }
+}

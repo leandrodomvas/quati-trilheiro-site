@@ -1,0 +1,188 @@
+/* Quati Trilheiro: identidade do canal (Dia 2).
+   Musgo e laranja são as cores da marca; laranja só aparece em ação (botões e a trilha). */
+:root {
+  --musgo: #1f3b2d;
+  --musgo-2: #2a4c3a;
+  --laranja: #f28c28;
+  --laranja-escuro: #c96a12;
+  --oliva: #5f6b32;
+  --liquen: #e7ece2;
+  --borda: #cfd8c9;
+  --branco: #ffffff;
+  --tinta: #16231b;
+  --tinta-suave: #4a5a4f;
+
+  --selo-aprovado: #2f7d4a;
+  --selo-vale: #a86a00;
+  --selo-atencao: #c4501b;
+  --selo-nao: #5d6660;
+
+  --display: 'Anton', 'Impact', 'Arial Narrow Bold', sans-serif;
+  --texto: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --raio: 10px;
+  --largura: 1180px;
+  --respiro: clamp(1rem, 3vw, 2rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--texto);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--tinta);
+  background: var(--branco);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.3rem, 5.5vw, 3.9rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+}
+h3 {
+  font-size: 1.3rem;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--laranja);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.envelope {
+  width: 100%;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 0 var(--respiro);
+}
+
+.pular {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  background: var(--laranja);
+  color: var(--tinta);
+  padding: 0.5rem 1rem;
+  z-index: 10;
+  font-weight: 700;
+}
+.pular:focus {
+  left: 0.5rem;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Botão de ação: o único lugar onde o laranja é chapado. */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  background: var(--laranja);
+  color: var(--tinta);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: 2px solid var(--laranja);
+  transition: background-color 0.15s ease;
+}
+.botao:hover {
+  background: #ffa245;
+}
+.botao-linha {
+  background: transparent;
+  color: var(--musgo);
+  border-color: var(--musgo);
+}
+.botao-linha:hover {
+  background: var(--liquen);
+}
+
+.secao {
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0;
+}
+.secao-liquen {
+  background: var(--liquen);
+}
+
+.cabeca-secao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.75rem;
+}
+.cabeca-secao p {
+  color: var(--tinta-suave);
+  max-width: 60ch;
+}
+.cabeca-secao a {
+  font-weight: 600;
+  color: var(--musgo);
+}
+
+.grade-produtos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.25rem;
+}
+
+.aviso-afiliado {
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

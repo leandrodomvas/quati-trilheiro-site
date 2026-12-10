@@ -1,0 +1,102 @@
+---
+import Marca from './Marca.astro';
+import { site } from '../lib/site';
+import { departamentosComProdutos } from '../lib/catalogo';
+const deps = departamentosComProdutos();
+---
+
+<footer class="rodape">
+  <div class="envelope rodape-grade">
+    <div class="rodape-sobre">
+      <Marca tamanho={40} />
+      <p>
+        Um quati curioso que fuça a ficha técnica por você. Aqui ficam os produtos que aparecem nos vídeos, com o
+        link da loja e o preço conferido.
+      </p>
+    </div>
+    {deps.length > 0 && (
+      <nav aria-label="Categorias" class="rodape-col">
+        <h2>Categorias</h2>
+        <ul>
+          {deps.map((d) => (
+            <li>
+              <a href={`/categoria/${d.slug}/`}>{d.nome}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <nav aria-label="Canal" class="rodape-col">
+      <h2>Canal</h2>
+      <ul>
+        <li><a href={site.canal} rel="noopener">YouTube</a></li>
+        <li><a href="/videos/">Achados por vídeo</a></li>
+        <li><a href="/sobre/">Como o site funciona</a></li>
+      </ul>
+    </nav>
+    <div class="rodape-col rodape-aviso">
+      <h2>Sobre os links</h2>
+      <p>
+        Os links deste site são de afiliado: quando você compra por eles, o canal recebe uma comissão da loja e
+        você não paga nada a mais. Preço e estoque podem mudar a qualquer momento na loja.
+      </p>
+    </div>
+  </div>
+  <div class="envelope rodape-fim">
+    <p>© {new Date().getFullYear()} Quati Trilheiro. {site.slogan}.</p>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    background: var(--musgo);
+    color: rgba(255, 255, 255, 0.85);
+    padding: 3rem 0 1.5rem;
+    margin-top: auto;
+    font-size: 0.92rem;
+  }
+  .rodape-grade {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 0.8fr 1.3fr;
+    gap: 2rem;
+  }
+  .rodape-sobre p {
+    margin-top: 1rem;
+    max-width: 38ch;
+  }
+  .rodape h2 {
+    font-size: 1.1rem;
+    color: var(--branco);
+    margin-bottom: 0.75rem;
+  }
+  .rodape ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .rodape a {
+    text-decoration: none;
+  }
+  .rodape a:hover {
+    text-decoration: underline;
+  }
+  .rodape-fim {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  @media (max-width: 860px) {
+    .rodape-grade {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .rodape-grade {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

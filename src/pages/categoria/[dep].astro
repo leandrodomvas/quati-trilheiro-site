@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import TopoPagina from '../../components/TopoPagina.astro';
+import CartaoProduto from '../../components/CartaoProduto.astro';
+import { departamentosComProdutos, produtosDoDepartamento, tiposComProdutos } from '../../lib/catalogo';
+import type { Departamento } from '../../data/categorias';
+
+export function getStaticPaths() {
+  return departamentosComProdutos().map((d) => ({ params: { dep: d.slug }, props: { d } }));
+}
+
+const { d } = Astro.props as { d: Departamento };
+const tipos = tiposComProdutos(d);
+const todos = produtosDoDepartamento(d.slug);
+---
+
+<Base titulo={d.nome} descricao={`${d.descricao} Achados comparados pelo canal Quati Trilheiro.`}>
+  <TopoPagina titulo={d.nome} texto={d.descricao} caminho={[{ nome: d.nome, href: `/categoria/${d.slug}/` }]}>
+    {tipos.length > 1 && (
+      <nav aria-label="Tipos de produto" class="tipos">
+        {tipos.map((t) => (
+          <a href={`#${t.slug}`}>{t.nome}</a>
+        ))}
+      </nav>
+    )}
+  </TopoPagina>
+
+  {tipos.map((t, i) => {
+    const lista = todos.filter((p) => p.tipo === t.slug);
+    return (
+      <section class={`secao ${i % 2 === 1 ? 'secao-liquen' : ''}`} id={t.slug}>
+        <div class="envelope">
+          <div class="cabeca-secao">
+            <h2>{t.nome}</h2>
+          </div>
+          <div class="grade-produtos">
+            {lista.map((p) => <CartaoProduto produto={p} origem={`categoria-${d.slug}`} />)}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+</Base>
+
+<style>
+  .tipos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .tipos a {
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+  }
+  .tipos a:hover {
+    border-color: var(--laranja);
+    color: var(--laranja);
+  }
+</style>

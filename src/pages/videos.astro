@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import TopoPagina from '../components/TopoPagina.astro';
+import { videosComProdutos, produtosDoVideo } from '../lib/catalogo';
+import { site } from '../lib/site';
+
+const lista = [...videosComProdutos()].reverse();
+---
+
+<Base titulo="Achados por vídeo" descricao="Os produtos de cada vídeo do canal Quati Trilheiro, num lugar só.">
+  <TopoPagina titulo="Achados por vídeo" texto="Viu um produto num vídeo? Os links estão aqui, na ordem do vídeo." />
+  <section class="secao">
+    <div class="envelope">
+      {lista.length === 0 ? (
+        <p class="vazio">
+          Ainda não tem vídeo publicado. <a href={site.canal} rel="noopener">Inscreva-se no canal</a> para ver o primeiro.
+        </p>
+      ) : (
+        <ul class="lista-videos">
+          {lista.map((v) => {
+            const n = produtosDoVideo(v.slug).length;
+            return (
+              <li>
+                <a href={`/video/${v.slug}/`}>
+                  <h2>{v.titulo}</h2>
+                  <p>{v.resumo}</p>
+                  <span>{n === 1 ? '1 produto' : `${n} produtos`}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lista-videos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .lista-videos a {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--borda);
+    border-left: 5px solid var(--laranja);
+    border-radius: var(--raio);
+    text-decoration: none;
+  }
+  .lista-videos a:hover {
+    background: var(--liquen);
+  }
+  .lista-videos h2 {
+    font-size: 1.5rem;
+  }
+  .lista-videos p {
+    color: var(--tinta-suave);
+    max-width: 70ch;
+  }
+  .lista-videos span {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--musgo);
+  }
+  .vazio {
+    color: var(--tinta-suave);
+  }
+</style>

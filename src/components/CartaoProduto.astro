@@ -1,0 +1,214 @@
+---
+import Selo from './Selo.astro';
+import {
+  type Produto,
+  nomeLoja,
+  verNa,
+  nomeDoTipo,
+  linkSaida,
+  temCompra,
+  videoPorSlug,
+  brl,
+} from '../lib/catalogo';
+
+interface Props {
+  produto: Produto;
+  origem: string; // de onde veio o clique (aparece no painel)
+  mostrarVideo?: boolean;
+}
+const { produto: p, origem, mostrarVideo = true } = Astro.props;
+const video = p.videos.length ? videoPorSlug(p.videos[0]) : undefined;
+const compra = temCompra(p);
+
+// O preço de verdade é colocado pelo Worker na hora em que a página é aberta.
+// O texto abaixo é o que aparece se não houver preço conferido recentemente.
+const SEM_PRECO = 'Confira o preço na loja';
+---
+
+<article class={`cartao ${compra ? '' : 'cartao-alerta'}`} id={p.id}>
+  <div class="cartao-foto">
+    <img src={p.imagem} alt={p.nome} width="400" height="400" loading="lazy" decoding="async" />
+    {p.selo && <div class="cartao-selo"><Selo selo={p.selo} /></div>}
+  </div>
+  <div class="cartao-corpo">
+    <p class="cartao-tipo">{nomeDoTipo(p.departamento, p.tipo)}</p>
+    <h3 class="cartao-nome">{p.nome}</h3>
+    <p class="cartao-resumo">{p.resumo}</p>
+    {p.paraQuem && <p class="cartao-paraquem">{p.paraQuem}</p>}
+
+    {compra ? (
+      <ul class="ofertas" aria-label={`Onde comprar ${p.nome}`}>
+        {p.ofertas.map((o) => (
+          <li class="oferta">
+            <div class="oferta-info">
+              <span class="oferta-loja">{nomeLoja(o.loja)}</span>
+              <p class="preco" data-preco={`${p.id}:${o.loja}`}>
+                {o.precoExemplo ? (
+                  <Fragment
+                    set:html={`<span class="preco-valor">${brl(o.precoExemplo.valor)}</span>${
+                      o.precoExemplo.original ? `<s class="preco-antes">${brl(o.precoExemplo.original)}</s>` : ''
+                    }<span class="preco-quando">preço de exemplo</span>`}
+                  />
+                ) : (
+                  <span class="preco-sem">{SEM_PRECO}</span>
+                )}
+              </p>
+            </div>
+            <a
+              class="botao"
+              href={linkSaida(p, o, origem)}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+            >
+              {verNa(o.loja)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="cartao-semcompra">Sem link de compra: o Quati não indica este produto.</p>
+    )}
+
+    {mostrarVideo && video && (
+      <p class="cartao-video">
+        Aparece no vídeo <a href={`/video/${video.slug}/`}>{video.titulo}</a>
+      </p>
+    )}
+  </div>
+</article>
+
+<style>
+  .cartao {
+    display: flex;
+    flex-direction: column;
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    overflow: hidden;
+  }
+  .cartao-foto {
+    position: relative;
+    background: var(--liquen);
+    aspect-ratio: 4 / 3;
+  }
+  .cartao-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 1rem;
+    mix-blend-mode: multiply;
+  }
+  .cartao-selo {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+  }
+  .cartao-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1rem 1rem 1.1rem;
+    flex: 1;
+  }
+  .cartao-tipo {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--oliva);
+  }
+  .cartao-nome {
+    font-family: var(--texto);
+    font-weight: 700;
+    font-size: 1.02rem;
+    line-height: 1.3;
+  }
+  .cartao-resumo {
+    font-size: 0.92rem;
+    color: var(--tinta-suave);
+  }
+  .cartao-paraquem {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--musgo);
+    border-left: 3px solid var(--laranja);
+    padding-left: 0.6rem;
+  }
+  .ofertas {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0.4rem 0 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .oferta {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--borda);
+  }
+  .oferta-info {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .oferta-loja {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--tinta-suave);
+  }
+  .oferta .botao {
+    width: 100%;
+    font-size: 0.9rem;
+  }
+  .cartao-semcompra {
+    margin-top: auto;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--selo-nao);
+    background: var(--liquen);
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+  }
+  .cartao-video {
+    font-size: 0.8rem;
+    color: var(--tinta-suave);
+  }
+  .cartao-video a {
+    font-weight: 600;
+    color: var(--musgo);
+  }
+</style>
+
+<style is:global>
+  /* Também usado no HTML que o Worker coloca com o preço do dia. */
+  .preco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.45rem;
+    line-height: 1.25;
+  }
+  .preco-valor {
+    font-family: var(--display);
+    font-size: 1.35rem;
+    color: var(--musgo);
+  }
+  .preco-antes {
+    font-size: 0.8rem;
+    color: var(--tinta-suave);
+  }
+  .preco-quando {
+    flex-basis: 100%;
+    font-size: 0.72rem;
+    color: var(--tinta-suave);
+  }
+  .preco-sem {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--tinta-suave);
+  }
+  .preco-indisponivel {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--selo-atencao);
+  }
+</style>

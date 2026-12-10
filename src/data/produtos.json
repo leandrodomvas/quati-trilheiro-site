@@ -1,0 +1,113 @@
+[
+  {
+    "id": "exemplo-mochila-ataque-25l",
+    "exemplo": true,
+    "nome": "Mochila de ataque 25 L (exemplo)",
+    "marca": "Exemplo",
+    "departamento": "mochilas",
+    "tipo": "ataque",
+    "imagem": "/img/exemplos/mochila.svg",
+    "selo": "aprovado",
+    "resumo": "Tamanho certo para o bate-volta: cabe água, lanche, corta-vento e kit de primeiros socorros sem sobrar espaço vazio.",
+    "paraQuem": "Para quem está montando o primeiro kit.",
+    "videos": ["kit-trilha-300-vs-3000"],
+    "destaque": true,
+    "adicionadoEm": "2026-12-10",
+    "ofertas": [
+      { "loja": "shopee", "link": "https://shopee.com.br/", "precoExemplo": { "valor": 89.9, "original": 129.9 } },
+      { "loja": "mercadolivre", "link": "https://www.mercadolivre.com.br/", "precoExemplo": { "valor": 104.5 } }
+    ]
+  },
+  {
+    "id": "exemplo-tenis-trilha",
+    "exemplo": true,
+    "nome": "Tênis de trilha com sola de garras (exemplo)",
+    "marca": "Exemplo",
+    "departamento": "calcados",
+    "tipo": "tenis",
+    "imagem": "/img/exemplos/bota.svg",
+    "selo": "vale-o-preco",
+    "resumo": "A sola segura bem na terra e na pedra seca. Nas avaliações, a reclamação que mais aparece é a costura lateral depois de alguns meses.",
+    "paraQuem": "Para trilha fácil e moderada, sem lama pesada.",
+    "videos": ["kit-trilha-300-vs-3000"],
+    "destaque": true,
+    "adicionadoEm": "2026-12-10",
+    "ofertas": [
+      { "loja": "mercadolivre", "link": "https://www.mercadolivre.com.br/", "precoExemplo": { "valor": 389.0, "original": 459.0 } }
+    ]
+  },
+  {
+    "id": "exemplo-lanterna-cabeca",
+    "exemplo": true,
+    "nome": "Lanterna de cabeça recarregável 300 lúmens (exemplo)",
+    "marca": "Exemplo",
+    "departamento": "luz-energia",
+    "tipo": "lanterna-cabeca",
+    "imagem": "/img/exemplos/lanterna.svg",
+    "selo": "aprovado",
+    "resumo": "300 lúmens iluminam a trilha a uns 50 metros, o suficiente para descer no escuro com calma. Carrega no cabo USB do celular.",
+    "paraQuem": "Para todo mundo: é item obrigatório, mesmo no bate-volta.",
+    "videos": ["kit-trilha-300-vs-3000"],
+    "destaque": true,
+    "adicionadoEm": "2026-12-10",
+    "ofertas": [
+      { "loja": "shopee", "link": "https://shopee.com.br/", "precoExemplo": { "valor": 42.9 } }
+    ]
+  },
+  {
+    "id": "exemplo-corta-vento",
+    "exemplo": true,
+    "nome": "Jaqueta corta-vento dobrável (exemplo)",
+    "marca": "Exemplo",
+    "departamento": "roupas",
+    "tipo": "terceira-camada",
+    "imagem": "/img/exemplos/jaqueta.svg",
+    "selo": "atencao",
+    "resumo": "Corta o vento no cume, mas não é impermeável: com chuva forte molha em poucos minutos. O anúncio dá a entender o contrário.",
+    "paraQuem": "Para dias secos com vento. Na chuva, não conte com ela.",
+    "videos": ["kit-trilha-300-vs-3000"],
+    "destaque": false,
+    "adicionadoEm": "2026-12-10",
+    "ofertas": [
+      { "loja": "shopee", "link": "https://shopee.com.br/", "precoExemplo": { "valor": 59.9, "original": 99.9 } },
+      { "loja": "decathlon", "link": "https://www.decathlon.com.br/" }
+    ]
+  },
+  {
+    "id": "exemplo-garrafa-termica",
+    "exemplo": true,
+    "nome": "Garrafa térmica de aço 750 ml (exemplo)",
+    "marca": "Exemplo",
+    "departamento": "agua-cozinha",
+    "tipo": "garrafas",
+    "imagem": "/img/exemplos/garrafa.svg",
+    "selo": "aprovado",
+    "resumo": "Aço inox não pega gosto e aguenta queda. 750 ml dá para trilhas curtas; para o dia inteiro, leve duas.",
+    "paraQuem": "Para quem quer comprar uma vez e esquecer.",
+    "videos": ["kit-trilha-300-vs-3000"],
+    "destaque": false,
+    "adicionadoEm": "2026-12-10",
+    "ofertas": [
+      { "loja": "mercadolivre", "link": "https://www.mercadolivre.com.br/", "precoExemplo": { "valor": 129.9 } },
+      { "loja": "shopee", "link": "https://shopee.com.br/", "precoExemplo": { "valor": 74.9 } }
+    ]
+  },
+  {
+    "id": "exemplo-bastao",
+    "exemplo": true,
+    "nome": "Par de bastões de caminhada de alumínio (exemplo)",
+    "marca": "Exemplo",
+    "departamento": "acessorios",
+    "tipo": "bastao",
+    "imagem": "/img/exemplos/bastao.svg",
+    "selo": "nao-compraria",
+    "resumo": "A trava de pressão escorrega quando você apoia o peso na descida, segundo várias avaliações com foto. Prefira trava de alavanca.",
+    "paraQuem": "Melhor procurar outro.",
+    "videos": ["kit-trilha-300-vs-3000"],
+    "destaque": false,
+    "adicionadoEm": "2026-12-10",
+    "ofertas": [
+      { "loja": "shopee", "link": "https://shopee.com.br/", "precoExemplo": { "valor": 49.9 } }
+    ]
+  }
+]

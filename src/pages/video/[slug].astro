@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import TopoPagina from '../../components/TopoPagina.astro';
+import CartaoProduto from '../../components/CartaoProduto.astro';
+import Icone from '../../components/Icone.astro';
+import { videosComProdutos, produtosDoVideo, type Video } from '../../lib/catalogo';
+
+export function getStaticPaths() {
+  return videosComProdutos().map((v) => ({ params: { slug: v.slug }, props: { v } }));
+}
+
+const { v } = Astro.props as { v: Video };
+const lista = produtosDoVideo(v.slug);
+---
+
+<Base titulo={v.titulo} descricao={`Os produtos do vídeo "${v.titulo}", com link e preço conferido.`}>
+  <TopoPagina titulo={v.titulo} texto={v.resumo} caminho={[{ nome: 'Vídeos', href: '/videos/' }]}>
+    {v.youtubeId && (
+      <a class="botao assistir" href={`https://www.youtube.com/watch?v=${v.youtubeId}`} rel="noopener">
+        <Icone nome="play" tamanho={18} /> Assistir no YouTube
+      </a>
+    )}
+  </TopoPagina>
+
+  <section class="secao">
+    <div class="envelope">
+      <div class="cabeca-secao">
+        <div>
+          <h2>Os produtos do vídeo</h2>
+          <p>Na mesma ordem em que aparecem no vídeo.</p>
+        </div>
+        <p class="aviso-afiliado">Publicidade: links de afiliado. Você não paga nada a mais.</p>
+      </div>
+      <div class="grade-produtos">
+        {lista.map((p) => <CartaoProduto produto={p} origem={`video-${v.slug}`} mostrarVideo={false} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .assistir {
+    margin-top: 1.5rem;
+  }
+</style>

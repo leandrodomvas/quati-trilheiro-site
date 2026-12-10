@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import TopoPagina from '../components/TopoPagina.astro';
+---
+
+<Base titulo="Buscar" descricao="Busque um produto entre os achados do Quati Trilheiro.">
+  <TopoPagina titulo="Buscar um achado">
+    <form class="busca-form" role="search" onsubmit="return false">
+      <label for="q" class="sr">O que você procura?</label>
+      <input id="q" name="q" type="search" placeholder="Ex.: lanterna, mochila 30 L, bota" autocomplete="off" />
+    </form>
+  </TopoPagina>
+  <section class="secao">
+    <div class="envelope">
+      <p id="estado" class="estado" aria-live="polite">Digite o nome de um produto ou de uma categoria.</p>
+      <ul id="resultados" class="resultados"></ul>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  (function () {
+    var q = document.getElementById('q');
+    var lista = document.getElementById('resultados');
+    var estado = document.getElementById('estado');
+    var indice = null;
+    var tira = function (s) {
+      return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    };
+    fetch('/busca.json')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        indice = d.map(function (p) {
+          p._t = tira([p.nome, p.marca, p.tipo, p.departamento].join(' '));
+          return p;
+        });
+        var inicial = new URLSearchParams(location.search).get('q');
+        if (inicial) { q.value = inicial; buscar(); }
+      });
+    function buscar() {
+      if (!indice) return;
+      var termos = tira(q.value.trim()).split(/\s+/).filter(Boolean);
+      lista.textContent = '';
+      if (!termos.length) {
+        estado.textContent = 'Digite o nome de um produto ou de uma categoria.';
+        return;
+      }
+      var achados = indice.filter(function (p) {
+        return termos.every(function (t) { return p._t.indexOf(t) !== -1; });
+      });
+      estado.textContent = achados.length
+        ? achados.length + (achados.length === 1 ? ' achado' : ' achados')
+        : 'Nenhum achado com esse nome. Tente outra palavra, como "mochila" ou "lanterna".';
+      achados.forEach(function (p) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = p.url;
+        var img = document.createElement('img');
+        img.src = p.imagem; img.alt = ''; img.width = 64; img.height = 64; img.loading = 'lazy';
+        var div = document.createElement('div');
+        var nome = document.createElement('strong'); nome.textContent = p.nome;
+        var tipo = document.createElement('span'); tipo.textContent = p.tipo;
+        div.appendChild(nome); div.appendChild(tipo);
+        a.appendChild(img); a.appendChild(div); li.appendChild(a); lista.appendChild(li);
+      });
+    }
+    q.addEventListener('input', buscar);
+    q.focus();
+  })();
+</script>
+
+<style>
+  .busca-form {
+    margin-top: 1.25rem;
+    max-width: 36rem;
+  }
+  .busca-form input {
+    width: 100%;
+    font: inherit;
+    font-size: 1.05rem;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    color: var(--tinta);
+  }
+  .busca-form input:focus {
+    outline: none;
+    border-color: var(--laranja);
+  }
+  .estado {
+    color: var(--tinta-suave);
+    margin-bottom: 1rem;
+  }
+  .resultados {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+    max-width: 44rem;
+  }
+  .resultados :global(a) {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    text-decoration: none;
+  }
+  .resultados :global(a:hover) {
+    background: var(--liquen);
+  }
+  .resultados :global(img) {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    background: var(--liquen);
+    border-radius: 6px;
+  }
+  .resultados :global(div) {
+    display: grid;
+  }
+  .resultados :global(span) {
+    font-size: 0.85rem;
+    color: var(--tinta-suave);
+  }
+</style>

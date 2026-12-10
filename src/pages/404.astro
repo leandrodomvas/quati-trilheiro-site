@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import TopoPagina from '../components/TopoPagina.astro';
+---
+
+<Base titulo="Página não encontrada" semIndexar>
+  <TopoPagina titulo="Essa trilha não existe" texto="O endereço pode ter mudado ou o produto saiu do site.">
+    <div class="acoes">
+      <a class="botao" href="/">Voltar para os achados</a>
+      <a class="botao botao-escuro" href="/busca/">Buscar um produto</a>
+    </div>
+  </TopoPagina>
+</Base>
+
+<style>
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .botao-escuro {
+    background: transparent;
+    color: var(--branco);
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+</style>

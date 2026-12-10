@@ -1,0 +1,73 @@
+---
+import Marca from './Marca.astro';
+import Icone from './Icone.astro';
+import { site } from '../lib/site';
+---
+
+<header class="cabecalho">
+  <div class="envelope cabecalho-linha">
+    <Marca />
+    <nav aria-label="Principal" class="cabecalho-nav">
+      <a href="/#categorias">Categorias</a>
+      <a href="/videos/">Vídeos</a>
+      <a href="/busca/" class="cabecalho-busca">
+        <Icone nome="busca" tamanho={20} />
+        <span>Buscar</span>
+      </a>
+      <a href={site.canal} class="cabecalho-canal" rel="noopener">Ver o canal</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .cabecalho {
+    background: var(--musgo);
+    color: var(--branco);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .cabecalho-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 68px;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .cabecalho-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    flex-wrap: wrap;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .cabecalho-nav a {
+    text-decoration: none;
+    padding: 0.4rem 0;
+  }
+  .cabecalho-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .cabecalho-busca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .cabecalho-canal {
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    padding: 0.35rem 0.8rem !important;
+  }
+  @media (max-width: 560px) {
+    .cabecalho-nav {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .cabecalho-canal {
+      display: none;
+    }
+  }
+</style>

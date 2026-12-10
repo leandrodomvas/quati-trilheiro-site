@@ -1,0 +1,102 @@
+# Site Quati Trilheiro (quatitrilheiro.com.br)
+
+Vitrine de achados do canal Quati Trilheiro. Não é loja: cada produto leva para a Shopee, o Mercado Livre ou outra loja com link de afiliado.
+
+- **Astro** gera as páginas (estáticas, leves, quase sem JavaScript).
+- **Um Worker da Cloudflare** fica na frente e faz três coisas:
+  1. **Conta os cliques**: todo botão de loja passa por `/ir/<produto>/<loja>?de=<origem>` antes de ir para a loja.
+  2. **Painel** em `/painel` (com senha): cliques por dia, por produto, por loja e de onde vieram (site ou YouTube), mais a situação dos preços.
+  3. **Preço do dia**: confere os preços na Shopee e no Mercado Livre a cada 4 horas e coloca o valor na página na hora em que ela é aberta.
+- **Banco D1** (`quati-trilheiro`, já criado na conta da Cloudflare) guarda os cliques, os preços e os tokens.
+
+## Regra do preço (credibilidade)
+
+| Origem do preço | Aparece no site enquanto... | Depois disso |
+| --- | --- | --- |
+| Shopee e Mercado Livre (automático, a cada 4 h) | foi conferido nas últimas **24 h** | some e fica "Confira o preço na loja" |
+| Outras lojas (preço digitado em `precoManual`) | foi conferido nas últimas **48 h** | some e fica "Confira o preço na loja" |
+
+Ao lado de todo preço aparece quando ele foi conferido ("conferido hoje às 14:20"). Produto sem estoque mostra "Sem estoque na última conferência". Produto com variação de preço (tamanhos, cores) mostra "a partir de".
+
+## Cadastrar um produto
+
+Tudo fica em `src/data/produtos.json`. Um produto:
+
+```json
+{
+  "id": "lanterna-nitecore-nu25",
+  "nome": "Lanterna de cabeça Nitecore NU25",
+  "marca": "Nitecore",
+  "departamento": "luz-energia",
+  "tipo": "lanterna-cabeca",
+  "imagem": "https://http2.mlstatic.com/....webp",
+  "selo": "aprovado",
+  "resumo": "Por que o Quati indica, em 1 ou 2 frases.",
+  "paraQuem": "Para quem é.",
+  "videos": ["kit-trilha-300-vs-3000"],
+  "adicionadoEm": "2026-12-15",
+  "ofertas": [
+    {
+      "loja": "shopee",
+      "link": "https://s.shopee.com.br/XXXX",
+      "url": "https://shopee.com.br/Nome-do-produto-i.123456.7891011"
+    },
+    {
+      "loja": "mercadolivre",
+      "link": "https://meli.la/XXXX",
+      "url": "https://www.mercadolivre.com.br/nome/p/MLB12345678"
+    },
+    {
+      "loja": "decathlon",
+      "link": "https://...link de afiliado...",
+      "precoManual": { "valor": 199.99, "original": 249.99, "em": "2026-12-15T10:00:00-03:00" }
+    }
+  ]
+}
+```
+
+- `link` = o **link de afiliado** (o que gera comissão).
+- `url` = o **link normal do produto** (é dele que o site tira o código para conferir o preço). Na Shopee precisa ter `-i.LOJA.ITEM`; no Mercado Livre, `MLB...`.
+- `departamento` e `tipo`: os nomes estão em `src/data/categorias.ts`. Departamento ou tipo sem produto fica escondido.
+- `selo`: `aprovado`, `vale-o-preco`, `atencao` ou `nao-compraria` (este aparece como alerta, **sem botão de compra**).
+- `videos`: o `slug` do vídeo em `src/data/videos.json`. A ordem dos produtos no arquivo é a ordem na página do vídeo.
+- Lojas possíveis: `shopee`, `mercadolivre`, `amazon`, `decathlon`, `outra` (`src/data/lojas.json`).
+
+Os produtos com `"exemplo": true` só aparecem na prévia (`npm run build:exemplos`). No site de verdade, nunca. Podem ser apagados quando entrarem os produtos do vídeo 1.
+
+## Links para a descrição dos vídeos
+
+- Página do vídeo (todos os produtos, na ordem): `https://quatitrilheiro.com.br/video/<slug>/`
+- Um produto, contando o clique como vindo do YouTube: `https://quatitrilheiro.com.br/ir/<id>/<loja>?de=yt-<slug>`
+
+Assim o painel mostra quantos cliques vieram de cada vídeo.
+
+## Publicar na Cloudflare (uma vez)
+
+1. **GitHub**: este código vai para um repositório privado (ex.: `quati-trilheiro-site`).
+2. **Cloudflare** → *Workers e Pages* → *Criar* → *Importar um repositório* → escolher o repositório.
+   - Comando de build: `npm run build`
+   - Comando de deploy: `npx wrangler deploy`
+   - Depois disso, cada alteração enviada ao GitHub publica o site sozinha.
+3. **Domínio** (registrado no Registro.br):
+   - Cloudflare → *Adicionar um domínio* → `quatitrilheiro.com.br` → plano Free. A Cloudflare mostra 2 servidores DNS.
+   - Registro.br → o domínio → *DNS* → *Alterar servidores DNS* → colar os 2 da Cloudflare. Leva de minutos a algumas horas.
+   - Worker `quati-trilheiro` → *Configurações* → *Domínios e rotas* → *Adicionar* → *Domínio personalizado*: `quatitrilheiro.com.br` (e `www.quatitrilheiro.com.br`).
+4. **Segredos**: Worker → *Configurações* → *Variáveis e segredos* → *Adicionar* (tipo *Segredo*):
+   - `PAINEL_SENHA`: a senha do painel (o usuário pode ser qualquer coisa).
+   - `SHOPEE_APP_ID` e `SHOPEE_SECRET`: em affiliate.shopee.com.br → *Open API*.
+   - `ML_CLIENT_ID` e `ML_CLIENT_SECRET`: criar um aplicativo em developers.mercadolivre.com.br (DevCenter), com a URL de retorno `https://quatitrilheiro.com.br/painel/ml/retorno`. Depois, no painel do site, clicar em **Conectar o Mercado Livre** e autorizar. O site renova o acesso sozinho.
+
+Se o build falhar por permissão do banco D1, edite o token do *Workers Builds* (Minha conta → Tokens de API) e acrescente a permissão **D1: Editar**.
+
+## Testar no computador
+
+```bash
+npm install
+npm run build:exemplos   # prévia com produtos de exemplo
+npx wrangler dev         # site + Worker em http://localhost:8787 (crie um .dev.vars com PAINEL_SENHA=...)
+```
+
+## Logo
+
+Coloque a foto do quati (a mesma do perfil do canal) em `public/img/quati.jpg`, quadrada. Enquanto ela não existir, o site mostra um selo provisório "QT".

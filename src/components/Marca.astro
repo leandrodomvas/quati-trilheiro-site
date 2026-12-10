@@ -1,0 +1,54 @@
+---
+// Logo do site: foto do quati (a mesma do perfil do canal) + nome.
+// Enquanto public/img/quati.jpg não existir, mostra um selo provisório com as iniciais.
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  tamanho?: number;
+}
+const { tamanho = 44 } = Astro.props;
+const temFoto = fs.existsSync(path.join(process.cwd(), 'public/img/quati.jpg'));
+---
+
+<a href="/" class="marca" aria-label="Quati Trilheiro, página inicial">
+  {temFoto ? (
+    <img src="/img/quati.jpg" alt="" width={tamanho} height={tamanho} class="marca-foto" />
+  ) : (
+    <span class="marca-foto marca-provisoria" style={`width:${tamanho}px;height:${tamanho}px`} aria-hidden="true">QT</span>
+  )}
+  <span class="marca-nome">Quati <span>Trilheiro</span></span>
+</a>
+
+<style>
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--branco);
+  }
+  .marca-foto {
+    border-radius: 50%;
+    border: 2px solid var(--laranja);
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .marca-provisoria {
+    display: grid;
+    place-items: center;
+    background: var(--musgo-2);
+    font-family: var(--display);
+    font-size: 1rem;
+    color: var(--laranja);
+  }
+  .marca-nome {
+    font-family: var(--display);
+    font-size: 1.45rem;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .marca-nome span {
+    color: var(--laranja);
+  }
+</style>
