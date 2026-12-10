@@ -81,7 +81,7 @@ Assim o painel mostra quantos cliques vieram de cada vídeo.
 3. **Domínio** (registrado no Registro.br):
    - Cloudflare → *Adicionar um domínio* → `quatitrilheiro.com.br` → plano Free. A Cloudflare mostra 2 servidores DNS.
    - Registro.br → o domínio → *DNS* → *Alterar servidores DNS* → colar os 2 da Cloudflare. Leva de minutos a algumas horas.
-   - Worker `quati-trilheiro` → *Configurações* → *Domínios e rotas* → *Adicionar* → *Domínio personalizado*: `quatitrilheiro.com.br` (e `www.quatitrilheiro.com.br`).
+   - Worker `quati-trilheiro-site` → *Configurações* → *Domínios e rotas* → *Adicionar* → *Domínio personalizado*: `quatitrilheiro.com.br` (e `www.quatitrilheiro.com.br`).
 4. **Segredos**: Worker → *Configurações* → *Variáveis e segredos* → *Adicionar* (tipo *Segredo*):
    - `PAINEL_SENHA`: a senha do painel (o usuário pode ser qualquer coisa).
    - `SHOPEE_APP_ID` e `SHOPEE_SECRET`: em affiliate.shopee.com.br → *Open API*.

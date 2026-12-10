@@ -3,7 +3,7 @@
   // Site de achados do canal Quati Trilheiro.
   // O Astro gera as páginas em ./dist e este Worker fica na frente:
   // conta os cliques (/ir/...), mostra o painel (/painel) e coloca o preço do dia nas páginas.
-  "name": "quati-trilheiro",
+  "name": "quati-trilheiro-site",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
