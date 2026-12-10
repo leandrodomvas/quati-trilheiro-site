@@ -31,7 +31,12 @@
     "crons": ["17 */4 * * *"]
   },
   "vars": {
-    "SITE_URL": "https://quatitrilheiro.com.br"
+    "SITE_URL": "https://quatitrilheiro.com.br",
+    // Painel: login por código no e-mail (Cloudflare Access). Preencher ACCESS_TEAM_DOMAIN e ACCESS_AUD
+    // depois de criar o aplicativo no Zero Trust; enquanto vazios, vale o segredo PAINEL_SENHA.
+    "PAINEL_EMAILS": "leandro@domvas.com.br",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
   },
   "observability": {
     "enabled": true

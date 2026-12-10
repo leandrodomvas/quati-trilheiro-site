@@ -33,7 +33,7 @@ export function autorizado(req: Request, env: Env): boolean {
 
 export function pedirSenha(env: Env) {
   if (!env.PAINEL_SENHA) {
-    return new Response('Painel desligado: crie o segredo PAINEL_SENHA nas configurações do Worker na Cloudflare.', {
+    return new Response('Painel desligado: falta ligar o login por e-mail (Cloudflare Access) ou criar o segredo PAINEL_SENHA.', {
       status: 503,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     });

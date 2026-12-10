@@ -3,6 +3,7 @@ import { prepararBanco } from './banco';
 import { acharOferta } from './catalogo';
 import { atualizarPrecos, carregarPrecos, htmlDoPreco } from './precos';
 import { autorizado, pedirSenha, rotaPainel } from './painel';
+import { accessLigado, emailDoAccess } from './acesso';
 
 const ROBO = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|curl|wget|python|headless|lighthouse/i;
 
@@ -15,7 +16,17 @@ export default {
 
     // Painel com senha
     if (url.pathname === '/painel' || url.pathname.startsWith('/painel/')) {
-      if (!autorizado(req, env)) return pedirSenha(env);
+      if (accessLigado(env)) {
+        // Login por código no e-mail (Cloudflare Access).
+        if (!(await emailDoAccess(req, env))) {
+          return new Response('Acesso negado: entre pelo login do Cloudflare Access em quatitrilheiro.com.br/painel.', {
+            status: 403,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+          });
+        }
+      } else if (!autorizado(req, env)) {
+        return pedirSenha(env);
+      }
       await prepararBanco(env);
       return rotaPainel(req, env, url);
     }

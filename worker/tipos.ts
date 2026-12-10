@@ -2,8 +2,12 @@ export interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   SITE_URL: string;
+  // Cloudflare Access (login por código no e-mail). Ficam no wrangler.jsonc, não são segredos.
+  ACCESS_TEAM_DOMAIN?: string; // ex.: https://quatitrilheiro.cloudflareaccess.com
+  ACCESS_AUD?: string; // "Application Audience (AUD) Tag" do aplicativo no Access
+  PAINEL_EMAILS?: string; // e-mails liberados, separados por vírgula
   // Segredos (Configurações do Worker > Variáveis e segredos)
-  PAINEL_SENHA?: string;
+  PAINEL_SENHA?: string; // alternativa enquanto o Access não estiver ligado
   SHOPEE_APP_ID?: string;
   SHOPEE_SECRET?: string;
   ML_CLIENT_ID?: string;
