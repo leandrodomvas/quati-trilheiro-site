@@ -21,6 +21,11 @@
       "database_id": "8c690256-2877-443b-9e62-df16c76885b2"
     }
   ],
+  // Domínio próprio: o deploy liga o site a quatitrilheiro.com.br e ao www.
+  "routes": [
+    { "pattern": "quatitrilheiro.com.br", "custom_domain": true },
+    { "pattern": "www.quatitrilheiro.com.br", "custom_domain": true }
+  ],
   // Atualiza os preços a cada 4 horas (horário UTC).
   "triggers": {
     "crons": ["17 */4 * * *"]
