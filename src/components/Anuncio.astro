@@ -1,0 +1,11 @@
+---
+// Espaço de anúncio do Google AdSense: 'inicio' (depois do sumário) ou 'fim' (depois do texto).
+// O do meio é colocado pelo plugin src/plugins/rehype-anuncio-meio.mjs.
+// Vazio e invisível até o AdSense ser configurado em src/lib/site.ts.
+interface Props {
+  posicao: 'inicio' | 'meio' | 'fim';
+}
+const { posicao } = Astro.props;
+---
+
+<div class="anuncio" data-posicao={posicao}></div>

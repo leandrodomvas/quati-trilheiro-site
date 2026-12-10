@@ -1,0 +1,91 @@
+---
+// Leva do artigo para o vídeo. Não usa o player do YouTube embutido (que pesa e grava cookies):
+// mostra a capa do vídeo e abre o YouTube no clique.
+import Icone from './Icone.astro';
+import type { Video } from '../lib/catalogo';
+interface Props {
+  video: Video;
+}
+const { video } = Astro.props;
+---
+
+{video.youtubeId ? (
+  <aside class="chamada-video" aria-label="Vídeo deste artigo">
+    <a href={`https://www.youtube.com/watch?v=${video.youtubeId}`} rel="noopener" class="chamada-video-capa">
+      <img
+        src={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`}
+        alt={`Capa do vídeo ${video.titulo}`}
+        width="480"
+        height="360"
+        loading="lazy"
+      />
+      <span class="chamada-video-play"><Icone nome="play" tamanho={28} /></span>
+    </a>
+    <div>
+      <p class="chamada-video-rotulo">Prefere assistir?</p>
+      <p class="chamada-video-titulo">{video.titulo}</p>
+      <a href={`/video/${video.slug}/`}>Ver os produtos do vídeo</a>
+    </div>
+  </aside>
+) : null}
+
+<style>
+  .chamada-video {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) 1fr;
+    gap: 1rem;
+    align-items: center;
+    background: var(--liquen);
+    border-radius: var(--raio);
+    padding: 0.9rem;
+    margin: 2rem 0;
+    max-width: 42rem;
+  }
+  .chamada-video-capa {
+    position: relative;
+    display: block;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+  }
+  .chamada-video-capa img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .chamada-video-play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--laranja);
+    color: var(--musgo);
+  }
+  .chamada-video-play :global(svg) {
+    fill: currentColor;
+    margin-left: 3px;
+  }
+  .chamada-video-rotulo {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--oliva);
+  }
+  .chamada-video-titulo {
+    font-weight: 700;
+    margin: 0.2rem 0 0.4rem;
+  }
+  .chamada-video a:not(.chamada-video-capa) {
+    color: var(--musgo);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  @media (max-width: 520px) {
+    .chamada-video {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

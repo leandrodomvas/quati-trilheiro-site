@@ -1,0 +1,63 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Base from '../../layouts/Base.astro';
+import TopoPagina from '../../components/TopoPagina.astro';
+import CartaoPost from '../../components/CartaoPost.astro';
+import { posts, categoriasComPosts, type Post } from '../../lib/blog';
+import { site } from '../../lib/site';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const lista = await posts();
+  return paginate(lista, { pageSize: site.postsPorPagina });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<Post> };
+const categorias = await categoriasComPosts();
+const vazio = page.total === 0;
+const titulo = page.currentPage > 1 ? `Blog, página ${page.currentPage}` : 'Blog';
+---
+
+<Base
+  titulo={titulo}
+  descricao="Guias, comparativos e dicas do Quati Trilheiro para escolher equipamento de trilha e camping leve sem errar."
+  semIndexar={vazio}
+>
+  <TopoPagina
+    titulo="Blog do Quati"
+    texto="Guias e comparativos para escolher equipamento de trilha sem cair em ficha técnica bonita."
+    caminho={[{ nome: 'Blog', href: '/blog/' }]}
+  />
+
+  <section class="secao">
+    <div class="envelope">
+      {categorias.length > 1 && (
+        <nav class="filtro" aria-label="Categorias do blog">
+          <a href="/blog/" aria-current={page.currentPage === 1 ? 'page' : undefined}>Todos</a>
+          {categorias.map((c) => <a href={`/blog/categoria/${c.slug}/`}>{c.nome}</a>)}
+        </nav>
+      )}
+
+      {vazio ? (
+        <div class="vazio">
+          <h2>Os primeiros artigos estão a caminho</h2>
+          <p>
+            Enquanto isso, veja os <a href="/">achados do Quati</a> ou assista no{' '}
+            <a href={site.canal} rel="noopener">canal do YouTube</a>.
+          </p>
+        </div>
+      ) : (
+        <div class="grade-posts">
+          {page.data.map((p) => <CartaoPost post={p} />)}
+        </div>
+      )}
+
+      {page.lastPage > 1 && (
+        <nav class="paginas" aria-label="Páginas do blog">
+          {page.url.prev ? <a class="botao botao-linha" href={page.url.prev}>Mais recentes</a> : <span />}
+          <span>Página {page.currentPage} de {page.lastPage}</span>
+          {page.url.next ? <a class="botao botao-linha" href={page.url.next}>Mais antigos</a> : <span />}
+        </nav>
+      )}
+    </div>
+  </section>
+</Base>

@@ -3,8 +3,11 @@ import Marca from './Marca.astro';
 import Icone from './Icone.astro';
 import { site } from '../lib/site';
 import { departamentosComProdutos } from '../lib/catalogo';
+import { posts } from '../lib/blog';
 // "Categorias" só aparece quando existe categoria com produto (antes disso o link não levaria a nada).
 const temCategorias = departamentosComProdutos().length > 0;
+// "Blog" só aparece quando existe artigo publicado.
+const temBlog = (await posts()).length > 0;
 ---
 
 <header class="cabecalho">
@@ -13,6 +16,7 @@ const temCategorias = departamentosComProdutos().length > 0;
     <nav aria-label="Principal" class="cabecalho-nav">
       {temCategorias && <a href="/#categorias">Categorias</a>}
       <a href="/videos/">Vídeos</a>
+      {temBlog && <a href="/blog/">Blog</a>}
       <a href="/busca/" class="cabecalho-busca">
         <Icone nome="busca" tamanho={20} />
         <span>Buscar</span>

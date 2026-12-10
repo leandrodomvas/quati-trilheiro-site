@@ -71,6 +71,29 @@ Os produtos com `"exemplo": true` só aparecem na prévia (`npm run build:exempl
 
 Assim o painel mostra quantos cliques vieram de cada vídeo.
 
+## Blog (quatitrilheiro.com.br/blog/)
+
+Os artigos são arquivos Markdown em `src/content/blog/`. O nome do arquivo vira o endereço
+(`como-escolher-mochila.md` → `/blog/como-escolher-mochila/`). Copie o `_modelo.md`: ele explica cada campo.
+
+- **Fluxo:** o artigo entra com `rascunho: true` (não aparece no site). Depois que o Leandro aprova, vira `false` e o envio ao GitHub publica.
+- **Enquanto não houver artigo publicado:** o link "Blog" não aparece no menu nem no rodapé, a página /blog/ fica fora do Google (noindex) e o blog não entra no mapa do site.
+- **Categorias do blog** (tipo de ajuda, diferente das categorias da vitrine): `src/data/categorias-blog.ts`. Categoria sem artigo fica escondida.
+- **Produtos no artigo:** `produtos: [id, id]` mostra os cartões com preço no fim, e o clique aparece no painel com a origem `blog-<artigo>`.
+- **Vídeo:** `video: <slug>` mostra a capa do vídeo (sem carregar o player do YouTube) e leva à página de produtos do vídeo.
+- **Cursos:** cadastre em `src/data/cursos.json` (`id`, `nome`, `descricao`, `link`, `preco`, `botao`) e use `curso: <id>` no artigo.
+- **Fontes:** `fontes:` lista o que foi consultado (aparece no fim, como o canal faz).
+- **Para o Google:** título até 70 caracteres e descrição de 70 a 160 (o build recusa fora disso); dados estruturados de artigo e de caminho; RSS em `/blog/rss.xml`; artigos no `sitemap.xml` com data de atualização; links de loja com `rel="sponsored"`.
+- **Sumário:** aparece sozinho com 3 ou mais subtítulos (`##`); no computador fica à direita, acompanhando a leitura.
+- **Artigos de exemplo** (`exemplo: true`): só aparecem na prévia (`npm run build:exemplos`).
+
+### AdSense
+
+Tudo em `src/lib/site.ts` (`adsense`). Enquanto `cliente` estiver vazio, nada carrega e os espaços não aparecem (na prévia aparecem como caixas tracejadas).
+Posições: `inicio` (depois do sumário), `meio` (entre duas seções, em artigos com 4 ou mais subtítulos) e `fim` (depois do texto).
+Depois da aprovação: colar o ID `ca-pub-...` e o ID de cada bloco. O `ads.txt` e a meta tag de verificação saem sozinhos, e a política de privacidade (`/privacidade/`) passa a falar dos cookies do Google.
+Recomendação: deixar os anúncios automáticos do AdSense desligados e usar só essas posições.
+
 ## Publicar na Cloudflare (uma vez)
 
 1. **GitHub**: este código vai para um repositório privado (ex.: `quati-trilheiro-site`).

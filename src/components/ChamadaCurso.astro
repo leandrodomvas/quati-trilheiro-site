@@ -1,0 +1,50 @@
+---
+// Chamada para um curso (Hotmart ou outro). Os cursos ficam em src/data/cursos.json.
+import type { Curso } from '../lib/blog';
+interface Props {
+  curso: Curso;
+}
+const { curso } = Astro.props;
+---
+
+<aside class="chamada-curso" aria-label="Curso">
+  <p class="chamada-curso-rotulo">Quer ir além?</p>
+  <p class="chamada-curso-nome">{curso.nome}</p>
+  <p>{curso.descricao}</p>
+  <div class="chamada-curso-acao">
+    <a class="botao" href={curso.link} rel="sponsored noopener">{curso.botao ?? 'Conhecer o curso'}</a>
+    {curso.preco && <span>{curso.preco}</span>}
+  </div>
+</aside>
+
+<style>
+  .chamada-curso {
+    max-width: 42rem;
+    margin: 2.5rem 0;
+    padding: 1.4rem 1.5rem;
+    border-radius: var(--raio);
+    background: var(--musgo);
+    color: var(--branco);
+  }
+  .chamada-curso-rotulo {
+    color: var(--laranja);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .chamada-curso-nome {
+    font-family: var(--display);
+    font-size: 1.7rem;
+    line-height: 1.1;
+    margin: 0.3rem 0 0.5rem;
+  }
+  .chamada-curso p:not([class]) {
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .chamada-curso-acao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-top: 1rem;
+  }
+</style>

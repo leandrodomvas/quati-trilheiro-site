@@ -1,0 +1,37 @@
+---
+import Base from '../../../layouts/Base.astro';
+import TopoPagina from '../../../components/TopoPagina.astro';
+import CartaoPost from '../../../components/CartaoPost.astro';
+import { posts, categoriasComPosts } from '../../../lib/blog';
+import type { CategoriaBlog } from '../../../data/categorias-blog';
+
+export async function getStaticPaths() {
+  const cats = await categoriasComPosts();
+  return cats.map((c) => ({ params: { cat: c.slug }, props: { c } }));
+}
+
+const { c } = Astro.props as { c: CategoriaBlog };
+const lista = (await posts()).filter((p) => p.data.categoria === c.slug);
+const categorias = await categoriasComPosts();
+---
+
+<Base titulo={`${c.nome} | Blog`} descricao={c.descricao}>
+  <TopoPagina titulo={c.nome} texto={c.descricao} caminho={[{ nome: 'Blog', href: '/blog/' }, { nome: c.nome, href: `/blog/categoria/${c.slug}/` }]} />
+  <section class="secao">
+    <div class="envelope">
+      {categorias.length > 1 && (
+        <nav class="filtro" aria-label="Categorias do blog">
+          <a href="/blog/">Todos</a>
+          {categorias.map((x) => (
+            <a href={`/blog/categoria/${x.slug}/`} aria-current={x.slug === c.slug ? 'page' : undefined}>
+              {x.nome}
+            </a>
+          ))}
+        </nav>
+      )}
+      <div class="grade-posts">
+        {lista.map((p) => <CartaoPost post={p} />)}
+      </div>
+    </div>
+  </section>
+</Base>

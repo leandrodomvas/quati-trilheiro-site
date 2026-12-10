@@ -12,7 +12,7 @@ import TopoPagina from '../components/TopoPagina.astro';
   </TopoPagina>
   <section class="secao">
     <div class="envelope">
-      <p id="estado" class="estado" aria-live="polite">Digite o nome de um produto ou de uma categoria.</p>
+      <p id="estado" class="estado" aria-live="polite">Digite o nome de um produto, de uma categoria ou de um assunto.</p>
       <ul id="resultados" class="resultados"></ul>
     </div>
   </section>
@@ -42,7 +42,7 @@ import TopoPagina from '../components/TopoPagina.astro';
       var termos = tira(q.value.trim()).split(/\s+/).filter(Boolean);
       lista.textContent = '';
       if (!termos.length) {
-        estado.textContent = 'Digite o nome de um produto ou de uma categoria.';
+        estado.textContent = 'Digite o nome de um produto, de uma categoria ou de um assunto.';
         return;
       }
       var achados = indice.filter(function (p) {

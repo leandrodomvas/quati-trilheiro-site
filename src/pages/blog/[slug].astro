@@ -1,0 +1,315 @@
+---
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import TopoPagina from '../../components/TopoPagina.astro';
+import CartaoProduto from '../../components/CartaoProduto.astro';
+import CartaoPost from '../../components/CartaoPost.astro';
+import ChamadaVideo from '../../components/ChamadaVideo.astro';
+import ChamadaCurso from '../../components/ChamadaCurso.astro';
+import Anuncio from '../../components/Anuncio.astro';
+import ScriptAnuncios from '../../components/ScriptAnuncios.astro';
+import { posts, relacionados, cursoPorId, formatarData, dataIso, tempoLeitura, type Post } from '../../lib/blog';
+import { produtos, videoPorSlug } from '../../lib/catalogo';
+import { categoriaBlogPorSlug } from '../../data/categorias-blog';
+import { site } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const lista = await posts();
+  return lista.map((post) => ({ params: { slug: post.id }, props: { post, todos: lista } }));
+}
+
+const { post, todos } = Astro.props as { post: Post; todos: Post[] };
+const d = post.data;
+const { Content, headings } = await render(post);
+
+const cat = categoriaBlogPorSlug(d.categoria)!;
+const secoes = headings.filter((h) => h.depth === 2);
+const video = d.video ? videoPorSlug(d.video) : undefined;
+// Produtos na ordem do artigo; ids que não existem (ou exemplos fora da prévia) ficam de fora.
+const produtosDoPost = d.produtos.map((id) => produtos.find((p) => p.id === id)).filter((p) => p !== undefined);
+const curso = cursoPorId(d.curso);
+const parecidos = relacionados(post, todos);
+const temAfiliado = produtosDoPost.length > 0;
+
+const url = new URL(`/blog/${post.id}/`, site.url).href;
+const capaOg = d.capa ? (await getImage({ src: d.capa, width: 1200, format: 'jpg' })).src : undefined;
+
+// Dados estruturados para o Google: artigo + caminho (Início > Blog > Categoria > Artigo).
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: d.titulo,
+    description: d.descricao,
+    datePublished: dataIso(d.data),
+    dateModified: dataIso(d.atualizado ?? d.data),
+    inLanguage: 'pt-BR',
+    mainEntityOfPage: url,
+    url,
+    image: new URL(capaOg ?? '/img/quati.jpg', site.url).href,
+    author: { '@type': 'Organization', name: site.autor, url: site.url },
+    publisher: {
+      '@type': 'Organization',
+      name: site.nome,
+      url: site.url,
+      logo: { '@type': 'ImageObject', url: new URL('/img/quati.jpg', site.url).href },
+      sameAs: [site.canal],
+    },
+    articleSection: cat.nome,
+    keywords: d.tags.join(', ') || undefined,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: site.url + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${site.url}/blog/` },
+      { '@type': 'ListItem', position: 3, name: cat.nome, item: `${site.url}/blog/categoria/${cat.slug}/` },
+      { '@type': 'ListItem', position: 4, name: d.titulo, item: url },
+    ],
+  },
+];
+---
+
+<Base titulo={d.titulo} descricao={d.descricao} tipoOg="article" imagem={capaOg}>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={dataIso(d.data)} />
+    {d.atualizado && <meta property="article:modified_time" content={dataIso(d.atualizado)} />}
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <TopoPagina
+    titulo={d.titulo}
+    texto={d.descricao}
+    caminho={[
+      { nome: 'Blog', href: '/blog/' },
+      { nome: cat.nome, href: `/blog/categoria/${cat.slug}/` },
+    ]}
+  >
+    <p class="post-meta">
+      Por {site.autor} · <time datetime={dataIso(d.data)}>{formatarData(d.data)}</time>
+      {d.atualizado && (
+        <>
+          {' '}· atualizado em <time datetime={dataIso(d.atualizado)}>{formatarData(d.atualizado)}</time>
+        </>
+      )}
+      {' '}· {tempoLeitura(post.body)} min de leitura
+    </p>
+  </TopoPagina>
+
+  <article class="secao post">
+    <div class="envelope">
+      {d.capa && (
+        <figure class="post-capa">
+          <Image src={d.capa} alt={d.capaAlt ?? ''} widths={[700, 1200]} sizes="(max-width: 760px) 100vw, 42rem" loading="eager" />
+          {d.capaCredito && (
+            <figcaption>
+              Foto:{' '}
+              {d.capaCredito.url ? (
+                <a href={d.capaCredito.url} rel="noopener">{d.capaCredito.autor}</a>
+              ) : (
+                d.capaCredito.autor
+              )}{' '}
+              ({d.capaCredito.fonte})
+            </figcaption>
+          )}
+        </figure>
+      )}
+
+      {temAfiliado && (
+        <p class="aviso-afiliado post-aviso">
+          Publicidade: este artigo tem links de afiliado. Se você comprar por eles, o canal recebe uma comissão e você
+          não paga nada a mais. <a href="/sobre/">Como o site funciona</a>.
+        </p>
+      )}
+
+      <div class="post-grade">
+      {secoes.length >= 3 && (
+        <nav class="sumario" aria-label="Neste artigo">
+          <p>Neste artigo</p>
+          <ol>
+            {secoes.map((h) => (
+              <li><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <div class="post-corpo">
+      <Anuncio posicao="inicio" />
+
+      <div class="prosa">
+        <Content />
+      </div>
+
+      {video && <ChamadaVideo video={video} />}
+
+      <Anuncio posicao="fim" />
+
+      {curso && <ChamadaCurso curso={curso} />}
+
+      {d.fontes.length > 0 && (
+        <section class="fontes" aria-labelledby="fontes">
+          <h2 id="fontes">Fontes consultadas</h2>
+          <ul>
+            {d.fontes.map((f) => (
+              <li>{f.url ? <a href={f.url} rel="noopener">{f.nome}</a> : f.nome}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {d.tags.length > 0 && (
+        <p class="post-tags">
+          {d.tags.map((t) => <span>{t}</span>)}
+        </p>
+      )}
+      </div>
+      </div>
+    </div>
+  </article>
+
+  {produtosDoPost.length > 0 && (
+    <section class="secao secao-liquen" aria-labelledby="produtos">
+      <div class="envelope">
+        <div class="cabeca-secao">
+          <div>
+            <h2 id="produtos">Os produtos deste artigo</h2>
+            <p>Com o veredito do Quati e o preço conferido nas lojas.</p>
+          </div>
+        </div>
+        <div class="grade-produtos">
+          {produtosDoPost.map((p) => <CartaoProduto produto={p} origem={`blog-${post.id}`} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {parecidos.length > 0 && (
+    <section class="secao" aria-labelledby="mais">
+      <div class="envelope">
+        <div class="cabeca-secao">
+          <h2 id="mais">Para ler depois</h2>
+          <a href="/blog/">Ver todos os artigos</a>
+        </div>
+        <div class="grade-posts">
+          {parecidos.map((p) => <CartaoPost post={p} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <ScriptAnuncios />
+</Base>
+
+<style>
+  .post-meta {
+    font-size: 0.9rem;
+    margin-top: 1rem !important;
+    color: rgba(255, 255, 255, 0.75) !important;
+  }
+  .post-capa {
+    max-width: 42rem;
+    margin: 0 0 2rem;
+  }
+  .post-capa :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--raio);
+  }
+  .post-capa figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--tinta-suave);
+  }
+  .post-aviso {
+    max-width: 42rem;
+    margin-bottom: 1.5rem;
+  }
+  .post-aviso a {
+    color: var(--musgo);
+  }
+  .post-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .post-corpo {
+    min-width: 0;
+    max-width: 42rem;
+  }
+  /* Computador: texto à esquerda e o sumário acompanha a leitura à direita. */
+  @media (min-width: 1000px) {
+    .post-grade {
+      grid-template-columns: minmax(0, 42rem) 16rem;
+      justify-content: space-between;
+      gap: 3rem;
+    }
+    .sumario {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+    }
+    .post-corpo {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+  .sumario {
+    max-width: 42rem;
+    border: 1px solid var(--borda);
+    border-left: 4px solid var(--laranja);
+    border-radius: var(--raio);
+    padding: 1rem 1.2rem;
+    margin-bottom: 2rem;
+  }
+  .sumario p {
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .sumario ol {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .sumario a {
+    color: var(--musgo);
+  }
+  .fontes {
+    max-width: 42rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--borda);
+    font-size: 0.9rem;
+  }
+  .fontes h2 {
+    font-size: 1.3rem;
+    margin-bottom: 0.6rem;
+  }
+  .fontes ul {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.3rem;
+    color: var(--tinta-suave);
+  }
+  .fontes a {
+    color: var(--musgo);
+  }
+  .post-tags {
+    max-width: 42rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+  }
+  .post-tags span {
+    font-size: 0.8rem;
+    background: var(--liquen);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    color: var(--tinta-suave);
+  }
+</style>

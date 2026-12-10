@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import Contornos from './Contornos.astro';
+import { type Post, formatarData, dataIso, tempoLeitura } from '../lib/blog';
+import { categoriaBlogPorSlug } from '../data/categorias-blog';
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const d = post.data;
+const cat = categoriaBlogPorSlug(d.categoria);
+---
+
+<article class="cartao-post">
+  <a href={`/blog/${post.id}/`} class="cartao-post-link">
+    <div class="cartao-post-capa">
+      {d.capa ? (
+        <Image src={d.capa} alt={d.capaAlt ?? ''} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 380px" />
+      ) : (
+        <div class="cartao-post-arte" aria-hidden="true">
+          <Contornos />
+          <span>{cat?.nome}</span>
+        </div>
+      )}
+    </div>
+    <div class="cartao-post-corpo">
+      <p class="cartao-post-cat">{cat?.nome}</p>
+      <h3>{d.titulo}</h3>
+      <p class="cartao-post-desc">{d.descricao}</p>
+      <p class="cartao-post-meta">
+        <time datetime={dataIso(d.data)}>{formatarData(d.data)}</time> · {tempoLeitura(post.body)} min de leitura
+      </p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .cartao-post {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    overflow: hidden;
+  }
+  .cartao-post-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .cartao-post-link:hover h3 {
+    text-decoration: underline;
+    text-decoration-color: var(--laranja);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .cartao-post-link:focus-visible {
+    outline: 3px solid var(--laranja);
+    outline-offset: -3px;
+  }
+  .cartao-post-capa {
+    aspect-ratio: 16 / 9;
+    background: var(--musgo);
+  }
+  .cartao-post-capa :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cartao-post-arte {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    padding: 1rem;
+  }
+  .cartao-post-arte span {
+    position: relative;
+    font-family: var(--display);
+    font-size: 1.5rem;
+    color: var(--laranja);
+    line-height: 1;
+  }
+  .cartao-post-corpo {
+    padding: 1rem 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
+  }
+  .cartao-post-cat {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--oliva);
+  }
+  h3 {
+    font-family: var(--texto);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  .cartao-post-desc {
+    color: var(--tinta-suave);
+    font-size: 0.93rem;
+  }
+  .cartao-post-meta {
+    margin-top: auto;
+    padding-top: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--tinta-suave);
+  }
+</style>

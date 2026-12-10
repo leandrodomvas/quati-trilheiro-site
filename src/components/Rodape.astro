@@ -2,6 +2,8 @@
 import Marca from './Marca.astro';
 import { site } from '../lib/site';
 import { departamentosComProdutos } from '../lib/catalogo';
+import { posts } from '../lib/blog';
+const temBlog = (await posts()).length > 0;
 const deps = departamentosComProdutos();
 ---
 
@@ -31,7 +33,9 @@ const deps = departamentosComProdutos();
       <ul>
         <li><a href={site.canal} rel="noopener">YouTube</a></li>
         <li><a href="/videos/">Achados por vídeo</a></li>
+        {temBlog && <li><a href="/blog/">Blog</a></li>}
         <li><a href="/sobre/">Como o site funciona</a></li>
+        <li><a href="/privacidade/">Privacidade</a></li>
       </ul>
     </nav>
     <div class="rodape-col rodape-aviso">

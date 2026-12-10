@@ -1,0 +1,78 @@
+---
+// Política de privacidade. O AdSense exige esta página. O texto muda sozinho quando o AdSense
+// é configurado em src/lib/site.ts (passa a falar dos cookies do Google).
+import Base from '../layouts/Base.astro';
+import TopoPagina from '../components/TopoPagina.astro';
+import { site, adsense } from '../lib/site';
+const comAnuncios = Boolean(adsense.cliente);
+const atualizada = '10 de dezembro de 2026';
+---
+
+<Base titulo="Política de privacidade" descricao="Que dados o site Quati Trilheiro guarda, para quê e como pedir para apagar.">
+  <TopoPagina
+    titulo="Política de privacidade"
+    texto={`Atualizada em ${atualizada}.`}
+    caminho={[{ nome: 'Política de privacidade', href: '/privacidade/' }]}
+  />
+  <section class="secao">
+    <div class="envelope prosa">
+      <p>
+        Esta página explica que informações o site {site.nome} ({site.url.replace('https://', '')}) registra, por que e
+        o que você pode fazer. O site segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
+      </p>
+
+      <h2>O que o site não faz</h2>
+      <ul>
+        <li>Não pede cadastro, nome, e-mail ou telefone.</li>
+        <li>Não vende nem compra produtos: a compra acontece na loja (Shopee, Mercado Livre e outras).</li>
+        {!comAnuncios && <li>Não usa cookies nem ferramentas de rastreamento de publicidade.</li>}
+      </ul>
+
+      <h2>Contagem de cliques</h2>
+      <p>
+        Quando você clica num botão de loja, o site registra o produto, a loja, a página de onde veio o clique, a data e
+        a hora, o país e o tipo de aparelho (celular ou computador). Isso serve só para saber quais indicações ajudam
+        mais. O registro não guarda seu endereço IP nem nada que identifique você.
+      </p>
+
+      <h2>Links de afiliado</h2>
+      <p>
+        Os links para as lojas são de afiliado. Ao chegar na loja, ela pode usar cookies próprios para saber que a visita
+        veio daqui e pagar uma comissão ao canal. Isso segue a política de privacidade de cada loja. Você não paga nada a
+        mais por isso.
+      </p>
+
+      {comAnuncios && (
+        <>
+          <h2>Anúncios do Google</h2>
+          <p>
+            Algumas páginas mostram anúncios do Google AdSense. O Google e seus parceiros usam cookies para mostrar
+            anúncios com base nas suas visitas a este e a outros sites. Você pode desativar os anúncios personalizados
+            nas <a href="https://adssettings.google.com" rel="noopener">configurações de anúncios do Google</a> e saber
+            mais em <a href="https://policies.google.com/technologies/ads?hl=pt-BR" rel="noopener">como o Google usa os
+            dados em anúncios</a>.
+          </p>
+        </>
+      )}
+
+      <h2>Hospedagem</h2>
+      <p>
+        O site é hospedado na Cloudflare, que registra dados técnicos de acesso (como endereço IP e navegador) para
+        segurança e funcionamento, conforme a política dela.
+      </p>
+
+      <h2>Vídeos</h2>
+      <p>
+        As páginas não carregam o player do YouTube. Só ao clicar num vídeo você vai para o YouTube, que segue a política
+        de privacidade do Google.
+      </p>
+
+      <h2>Seus direitos e contato</h2>
+      <p>
+        Pela LGPD você pode pedir informação sobre seus dados ou a exclusão deles. Como o site não guarda dados que
+        identifiquem você, normalmente não há nada a apagar. Para qualquer dúvida, fale com o canal pelo{' '}
+        <a href={site.canal} rel="noopener">YouTube</a>.
+      </p>
+    </div>
+  </section>
+</Base>

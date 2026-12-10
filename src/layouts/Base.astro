@@ -6,15 +6,18 @@ import '@fontsource/montserrat/latin-700.css';
 import '../styles/global.css';
 import Cabecalho from '../components/Cabecalho.astro';
 import Rodape from '../components/Rodape.astro';
-import { site } from '../lib/site';
+import { site, adsense } from '../lib/site';
 import { modoExemplo } from '../lib/catalogo';
 
 interface Props {
   titulo?: string;
   descricao?: string;
   semIndexar?: boolean;
+  tipoOg?: 'website' | 'article';
+  imagem?: string; // endereço da imagem de compartilhamento (og:image)
 }
-const { titulo, descricao = site.descricao, semIndexar = false } = Astro.props;
+const { titulo, descricao = site.descricao, semIndexar = false, tipoOg = 'website', imagem } = Astro.props;
+const imagemOg = new URL(imagem ?? '/img/quati.jpg', site.url).href;
 const tituloCompleto = titulo ? `${titulo} | ${site.nome}` : `${site.nome} | Achados de trilha e camping leve`;
 const canonico = new URL(Astro.url.pathname, site.url).href;
 ---
@@ -29,12 +32,17 @@ const canonico = new URL(Astro.url.pathname, site.url).href;
     <link rel="canonical" href={canonico} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#1f3b2d" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={tipoOg} />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content={site.nome} />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descricao} />
     <meta property="og:url" content={canonico} />
+    <meta property="og:image" content={imagemOg} />
+    <meta name="twitter:card" content={imagem ? 'summary_large_image' : 'summary'} />
+    <link rel="alternate" type="application/rss+xml" title={`Blog ${site.nome}`} href="/blog/rss.xml" />
+    {adsense.cliente && <meta name="google-adsense-account" content={adsense.cliente} />}
+    <slot name="head" />
     {(semIndexar || modoExemplo) && <meta name="robots" content="noindex" />}
   </head>
   <body>

@@ -1,0 +1,43 @@
+---
+// Preenche os espaços .anuncio com os blocos do AdSense. Só entra na página quando o AdSense
+// está configurado. Na prévia (EXEMPLOS=1) ou no computador, mostra caixas tracejadas no lugar.
+import { adsense } from '../lib/site';
+import { modoExemplo } from '../lib/catalogo';
+const ligado = Boolean(adsense.cliente);
+const mostrarLugar = !ligado && (modoExemplo || import.meta.env.DEV);
+---
+
+{ligado && (
+  <>
+    <script
+      is:inline
+      async
+      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense.cliente}`}
+      crossorigin="anonymous"
+    ></script>
+    <script is:inline define:vars={{ cliente: adsense.cliente, blocos: adsense.blocos }}>
+      document.querySelectorAll('.anuncio').forEach(function (el) {
+        var bloco = blocos[el.dataset.posicao];
+        if (!bloco) return el.remove();
+        var ins = document.createElement('ins');
+        ins.className = 'adsbygoogle';
+        ins.style.display = 'block';
+        ins.setAttribute('data-ad-client', cliente);
+        ins.setAttribute('data-ad-slot', bloco);
+        ins.setAttribute('data-ad-format', 'auto');
+        ins.setAttribute('data-full-width-responsive', 'true');
+        el.classList.add('anuncio-ligado');
+        el.appendChild(ins);
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      });
+    </script>
+  </>
+)}
+{mostrarLugar && (
+  <script is:inline>
+    document.querySelectorAll('.anuncio').forEach(function (el) {
+      el.classList.add('anuncio-lugar');
+      el.textContent = 'Anúncio (' + el.dataset.posicao + ')';
+    });
+  </script>
+)}
