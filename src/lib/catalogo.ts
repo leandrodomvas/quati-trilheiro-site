@@ -58,11 +58,12 @@ export const selos: Record<Selo, { texto: string; explica: string }> = {
   aprovado: { texto: 'Aprovado', explica: 'O Quati indica sem ressalva.' },
   'vale-o-preco': { texto: 'Vale o preço?', explica: 'Bom, mas depende do quanto você vai usar.' },
   atencao: { texto: 'Atenção', explica: 'Tem um porém importante. Leia antes de comprar.' },
-  'nao-compraria': { texto: 'Não compraria', explica: 'Opinião do Quati: melhor procurar outro.' },
+  'nao-compraria': { texto: 'Não compraria', explica: 'O Quati não compraria, mas você pode discordar: o link está aqui.' },
 };
 
-// Produto que o Quati não compraria aparece como alerta, sem botão de compra.
-export const temCompra = (p: Produto) => p.selo !== 'nao-compraria';
+// Todo produto tem botão de compra, inclusive "Não compraria": é a opinião do Quati,
+// e a pessoa pode discordar (decisão do Leandro, 10/12/2026).
+export const temCompra = (p: Produto) => p.ofertas.length > 0;
 
 export const produtosDoDepartamento = (slug: string) => produtos.filter((p) => p.departamento === slug);
 

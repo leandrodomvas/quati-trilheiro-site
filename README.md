@@ -58,7 +58,7 @@ Tudo fica em `src/data/produtos.json`. Um produto:
 - `link` = o **link de afiliado** (o que gera comissão).
 - `url` = o **link normal do produto** (é dele que o site tira o código para conferir o preço). Na Shopee precisa ter `-i.LOJA.ITEM`; no Mercado Livre, `MLB...`.
 - `departamento` e `tipo`: os nomes estão em `src/data/categorias.ts`. Departamento ou tipo sem produto fica escondido.
-- `selo`: `aprovado`, `vale-o-preco`, `atencao` ou `nao-compraria` (este aparece como alerta, **sem botão de compra**).
+- `selo`: `aprovado`, `vale-o-preco`, `atencao` ou `nao-compraria`. Todos têm botão de compra: o veredito é opinião, a pessoa pode discordar.
 - `videos`: o `slug` do vídeo em `src/data/videos.json`. A ordem dos produtos no arquivo é a ordem na página do vídeo.
 - Lojas possíveis: `shopee`, `mercadolivre`, `amazon`, `decathlon`, `outra` (`src/data/lojas.json`).
 
@@ -99,4 +99,4 @@ npx wrangler dev         # site + Worker em http://localhost:8787 (crie um .dev.
 
 ## Logo
 
-Coloque a foto do quati (a mesma do perfil do canal) em `public/img/quati.jpg`, quadrada. Enquanto ela não existir, o site mostra um selo provisório "QT".
+A foto do quati (a mesma do perfil do canal) está em `public/img/quati.jpg`, 256 × 256.
