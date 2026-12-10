@@ -5,7 +5,7 @@ Vitrine de achados do canal Quati Trilheiro. Não é loja: cada produto leva par
 - **Astro** gera as páginas (estáticas, leves, quase sem JavaScript).
 - **Um Worker da Cloudflare** fica na frente e faz três coisas:
   1. **Conta os cliques**: todo botão de loja passa por `/ir/<produto>/<loja>?de=<origem>` antes de ir para a loja.
-  2. **Painel** em `/painel` (com senha): cliques por dia, por produto, por loja e de onde vieram (site ou YouTube), mais a situação dos preços.
+  2. **Painel** em `/painel` (login por código no e-mail, Cloudflare Access): cliques por dia, por produto, por loja e de onde vieram (site ou YouTube), mais a situação dos preços.
   3. **Preço do dia**: confere os preços na Shopee e no Mercado Livre a cada 4 horas e coloca o valor na página na hora em que ela é aberta.
 - **Banco D1** (`quati-trilheiro`, já criado na conta da Cloudflare) guarda os cliques, os preços e os tokens.
 
@@ -82,10 +82,14 @@ Assim o painel mostra quantos cliques vieram de cada vídeo.
    - Cloudflare → *Adicionar um domínio* → `quatitrilheiro.com.br` → plano Free. A Cloudflare mostra 2 servidores DNS.
    - Registro.br → o domínio → *DNS* → *Alterar servidores DNS* → colar os 2 da Cloudflare. Leva de minutos a algumas horas.
    - Worker `quati-trilheiro-site` → *Configurações* → *Domínios e rotas* → *Adicionar* → *Domínio personalizado*: `quatitrilheiro.com.br` (e `www.quatitrilheiro.com.br`).
-4. **Segredos**: Worker → *Configurações* → *Variáveis e segredos* → *Adicionar* (tipo *Segredo*):
-   - `PAINEL_SENHA`: a senha do painel (o usuário pode ser qualquer coisa).
+4. **Painel** (Worker `quati-trilheiro-painel`, configuração em `wrangler.painel.jsonc`):
+   - Fica só em `https://quati-trilheiro-painel.leandro-0ed.workers.dev/painel`; `quatitrilheiro.com.br/painel` leva para lá.
+   - Protegido pelo Cloudflare Access: aba *Access* do Worker → *Todo o tráfego* → política "Global OS - equipe" (leandro@domvas.com.br). O login pede o código enviado ao e-mail.
+   - Ligado ao mesmo repositório, com comando de deploy `npx wrangler deploy -c wrangler.painel.jsonc`.
+   - É ele que confere os preços a cada 4 horas, por isso os segredos ficam nele.
+5. **Segredos**: Worker `quati-trilheiro-painel` → *Configurações* → *Variáveis e segredos* → *Adicionar* (tipo *Segredo*):
    - `SHOPEE_APP_ID` e `SHOPEE_SECRET`: em affiliate.shopee.com.br → *Open API*.
-   - `ML_CLIENT_ID` e `ML_CLIENT_SECRET`: criar um aplicativo em developers.mercadolivre.com.br (DevCenter), com a URL de retorno `https://quatitrilheiro.com.br/painel/ml/retorno`. Depois, no painel do site, clicar em **Conectar o Mercado Livre** e autorizar. O site renova o acesso sozinho.
+   - `ML_CLIENT_ID` e `ML_CLIENT_SECRET`: criar um aplicativo em developers.mercadolivre.com.br (DevCenter), com a URL de retorno `https://quati-trilheiro-painel.leandro-0ed.workers.dev/painel/ml/retorno`. Depois, no painel do site, clicar em **Conectar o Mercado Livre** e autorizar. O site renova o acesso sozinho.
 
 Se o build falhar por permissão do banco D1, edite o token do *Workers Builds* (Minha conta → Tokens de API) e acrescente a permissão **D1: Editar**.
 
@@ -94,7 +98,7 @@ Se o build falhar por permissão do banco D1, edite o token do *Workers Builds* 
 ```bash
 npm install
 npm run build:exemplos   # prévia com produtos de exemplo
-npx wrangler dev         # site + Worker em http://localhost:8787 (crie um .dev.vars com PAINEL_SENHA=...)
+npx wrangler dev         # site + Worker em http://localhost:8787 (crie um .dev.vars com PAINEL_SENHA=... para testar o painel sem o Access)
 ```
 
 ## Logo
