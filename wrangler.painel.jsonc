@@ -25,7 +25,7 @@
     "PAINEL_HOST": "quati-trilheiro-painel.leandro-0ed.workers.dev",
     "PAINEL_EMAILS": "leandro@domvas.com.br",
     "ACCESS_TEAM_DOMAIN": "https://leandro-0ed.cloudflareaccess.com",
-    "ACCESS_AUD": ""
+    "ACCESS_AUD": "abe2a148207598e9ccbcf06e8e62fccd451cdfcf0e40f7aaa0d3c9ff19f89e75"
   },
   "observability": {
     "enabled": true
