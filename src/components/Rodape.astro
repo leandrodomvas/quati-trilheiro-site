@@ -6,7 +6,7 @@ const deps = departamentosComProdutos();
 ---
 
 <footer class="rodape">
-  <div class="envelope rodape-grade">
+  <div class:list={["envelope rodape-grade", { "sem-categorias": deps.length === 0 }]}>
     <div class="rodape-sobre">
       <Marca tamanho={40} />
       <p>
@@ -60,6 +60,9 @@ const deps = departamentosComProdutos();
     grid-template-columns: 1.4fr 1fr 0.8fr 1.3fr;
     gap: 2rem;
   }
+  .rodape-grade.sem-categorias {
+    grid-template-columns: 1.4fr 0.8fr 1.6fr;
+  }
   .rodape-sobre p {
     margin-top: 1rem;
     max-width: 38ch;
@@ -90,12 +93,14 @@ const deps = departamentosComProdutos();
     color: rgba(255, 255, 255, 0.6);
   }
   @media (max-width: 860px) {
-    .rodape-grade {
+    .rodape-grade,
+    .rodape-grade.sem-categorias {
       grid-template-columns: 1fr 1fr;
     }
   }
   @media (max-width: 520px) {
-    .rodape-grade {
+    .rodape-grade,
+    .rodape-grade.sem-categorias {
       grid-template-columns: 1fr;
     }
   }

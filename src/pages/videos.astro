@@ -22,7 +22,7 @@ const lista = [...videosComProdutos()].reverse();
             return (
               <li>
                 <a href={`/video/${v.slug}/`}>
-                  <h2>{v.titulo}</h2>
+                  <h2>{v.titulo.replace(/R\$ /g, "R$\u00a0")}</h2>
                   <p>{v.resumo}</p>
                   <span>{n === 1 ? '1 produto' : `${n} produtos`}</span>
                 </a>

@@ -21,7 +21,7 @@ const { titulo, texto, caminho = [] } = Astro.props;
         </ol>
       </nav>
     )}
-    <h1>{titulo}</h1>
+    <h1>{titulo.replace(/R\$ /g, "R$\u00a0")}</h1>
     {texto && <p>{texto}</p>}
     <slot />
   </div>

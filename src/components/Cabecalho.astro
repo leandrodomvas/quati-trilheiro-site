@@ -2,19 +2,25 @@
 import Marca from './Marca.astro';
 import Icone from './Icone.astro';
 import { site } from '../lib/site';
+import { departamentosComProdutos } from '../lib/catalogo';
+// "Categorias" só aparece quando existe categoria com produto (antes disso o link não levaria a nada).
+const temCategorias = departamentosComProdutos().length > 0;
 ---
 
 <header class="cabecalho">
   <div class="envelope cabecalho-linha">
     <Marca />
     <nav aria-label="Principal" class="cabecalho-nav">
-      <a href="/#categorias">Categorias</a>
+      {temCategorias && <a href="/#categorias">Categorias</a>}
       <a href="/videos/">Vídeos</a>
       <a href="/busca/" class="cabecalho-busca">
         <Icone nome="busca" tamanho={20} />
         <span>Buscar</span>
       </a>
-      <a href={site.canal} class="cabecalho-canal" rel="noopener">Ver o canal</a>
+      <a href={site.canal} class="cabecalho-canal" rel="noopener">
+        <span class="cabecalho-play"><Icone nome="play" tamanho={12} /></span>
+        Ver o canal
+      </a>
     </nav>
   </div>
 </header>
@@ -56,10 +62,32 @@ import { site } from '../lib/site';
     align-items: center;
     gap: 0.35rem;
   }
+  /* Botão claro (não laranja): o laranja fica reservado para "comprar na loja". */
   .cabecalho-canal {
-    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--branco);
+    color: var(--musgo);
     border-radius: 8px;
-    padding: 0.35rem 0.8rem !important;
+    padding: 0.4rem 0.85rem 0.4rem 0.5rem !important;
+  }
+  .cabecalho-nav a.cabecalho-canal:hover {
+    background: var(--liquen);
+    text-decoration: none;
+  }
+  .cabecalho-play {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--laranja);
+    color: var(--musgo);
+  }
+  .cabecalho-play :global(svg) {
+    fill: currentColor;
+    margin-left: 2px;
   }
   @media (max-width: 560px) {
     .cabecalho-nav {

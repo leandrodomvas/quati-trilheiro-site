@@ -91,7 +91,15 @@ const SEM_PRECO = 'Confira o preço na loja';
     background: var(--liquen);
     aspect-ratio: 4 / 3;
   }
+  /* No celular a foto mais baixa: cabe mais de um produto por tela. */
+  @media (max-width: 560px) {
+    .cartao-foto {
+      aspect-ratio: 16 / 9;
+    }
+  }
   .cartao-foto img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: contain;
