@@ -43,6 +43,7 @@ export default {
       return rotaPainel(req, env, url);
     }
 
+    if (!env.ASSETS) return Response.redirect(`${env.SITE_URL}${url.pathname}${url.search}`, 301);
     const resposta = await env.ASSETS.fetch(req);
     const tipo = resposta.headers.get('Content-Type') ?? '';
     if (!tipo.includes('text/html')) return resposta;

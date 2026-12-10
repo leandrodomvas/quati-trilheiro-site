@@ -1,5 +1,5 @@
 export interface Env {
-  ASSETS: Fetcher;
+  ASSETS?: Fetcher; // só no Worker do site; o do painel não tem as páginas
   DB: D1Database;
   SITE_URL: string;
   // Cloudflare Access (login por código no e-mail). Ficam no wrangler.jsonc, não são segredos.

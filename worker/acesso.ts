@@ -21,7 +21,9 @@ async function chaves(equipe: string): Promise<Jwk[]> {
   return j.keys;
 }
 
-export const accessLigado = (env: Env) => Boolean(env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD);
+// O AUD é opcional: o Worker do painel só é alcançável passando pelo Access, e a assinatura,
+// o emissor (time leandro-0ed) e o e-mail já são conferidos.
+export const accessLigado = (env: Env) => Boolean(env.ACCESS_TEAM_DOMAIN);
 
 /** Devolve o e-mail de quem entrou pelo Access, ou null se o passe não for válido. */
 export async function emailDoAccess(req: Request, env: Env): Promise<string | null> {
@@ -50,7 +52,7 @@ export async function emailDoAccess(req: Request, env: Env): Promise<string | nu
     );
     if (!ok) return null;
     const auds = Array.isArray(dados.aud) ? dados.aud : [dados.aud];
-    if (!auds.includes(env.ACCESS_AUD)) return null;
+    if (env.ACCESS_AUD && !auds.includes(env.ACCESS_AUD)) return null;
     if (!dados.exp || dados.exp * 1000 < Date.now()) return null;
     if (dados.iss && dados.iss.replace(/\/+$/, '') !== env.ACCESS_TEAM_DOMAIN!.replace(/\/+$/, '')) return null;
     const email = (dados.email ?? '').toLowerCase();

@@ -21,25 +21,18 @@
       "database_id": "8c690256-2877-443b-9e62-df16c76885b2"
     }
   ],
-  // O endereço workers.dev fica ligado só para o painel, protegido pelo Cloudflare Access
-  // (login por código no e-mail). O site público fica no domínio próprio.
-  "workers_dev": true,
+  // Site público só no domínio próprio. O painel é outro Worker (wrangler.painel.jsonc).
+  "workers_dev": false,
   "preview_urls": false,
   // Domínio próprio: o deploy liga o site a quatitrilheiro.com.br e ao www.
   "routes": [
     { "pattern": "quatitrilheiro.com.br", "custom_domain": true },
     { "pattern": "www.quatitrilheiro.com.br", "custom_domain": true }
   ],
-  // Atualiza os preços a cada 4 horas (horário UTC).
-  "triggers": {
-    "crons": ["17 */4 * * *"]
-  },
   "vars": {
     "SITE_URL": "https://quatitrilheiro.com.br",
-    // Painel: abre em PAINEL_HOST (workers.dev), protegido pelo Cloudflare Access.
-    // ACCESS_AUD = "Application Audience (AUD) Tag" do aplicativo criado ao ligar o Access no workers.dev.
-    // Enquanto ACCESS_AUD estiver vazio, vale o segredo PAINEL_SENHA.
-    "PAINEL_HOST": "quati-trilheiro-site.leandro-0ed.workers.dev",
+    // quatitrilheiro.com.br/painel leva para o Worker do painel, protegido pelo Cloudflare Access.
+    "PAINEL_HOST": "quati-trilheiro-painel.leandro-0ed.workers.dev",
     "PAINEL_EMAILS": "leandro@domvas.com.br",
     "ACCESS_TEAM_DOMAIN": "https://leandro-0ed.cloudflareaccess.com",
     "ACCESS_AUD": ""
@@ -47,6 +40,5 @@
   "observability": {
     "enabled": true
   }
-  // Segredos (configurar no painel da Cloudflare, nunca aqui):
-  // PAINEL_SENHA, SHOPEE_APP_ID, SHOPEE_SECRET, ML_CLIENT_ID, ML_CLIENT_SECRET
+  // Este Worker não precisa de segredos: só lê os preços já gravados no banco.
 }

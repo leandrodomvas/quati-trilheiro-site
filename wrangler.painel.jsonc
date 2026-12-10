@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Painel do site Quati Trilheiro: cliques, preços e conexão com o Mercado Livre.
+  // Fica só no endereço workers.dev, protegido pelo Cloudflare Access (login por código no e-mail,
+  // ligado na aba Access deste Worker, "Todo o tráfego"). Também roda a conferência de preços.
+  // Publicar: npx wrangler deploy -c wrangler.painel.jsonc
+  "name": "quati-trilheiro-painel",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "quati-trilheiro",
+      "database_id": "8c690256-2877-443b-9e62-df16c76885b2"
+    }
+  ],
+  // Atualiza os preços a cada 4 horas (horário UTC).
+  "triggers": {
+    "crons": ["17 */4 * * *"]
+  },
+  "vars": {
+    "SITE_URL": "https://quatitrilheiro.com.br",
+    "PAINEL_HOST": "quati-trilheiro-painel.leandro-0ed.workers.dev",
+    "PAINEL_EMAILS": "leandro@domvas.com.br",
+    "ACCESS_TEAM_DOMAIN": "https://leandro-0ed.cloudflareaccess.com",
+    "ACCESS_AUD": ""
+  },
+  "observability": {
+    "enabled": true
+  }
+  // Segredos (configurar na Cloudflare, neste Worker, nunca aqui):
+  // SHOPEE_APP_ID, SHOPEE_SECRET, ML_CLIENT_ID, ML_CLIENT_SECRET
+}
