@@ -11,7 +11,7 @@ const { video } = Astro.props;
 
 {video.youtubeId ? (
   <aside class="chamada-video" aria-label="Vídeo deste artigo">
-    <a href={`https://www.youtube.com/watch?v=${video.youtubeId}`} rel="noopener" class="chamada-video-capa">
+    <a href={`https://www.youtube.com/watch?v=${video.youtubeId}`} target="_blank" rel="noopener" class="chamada-video-capa">
       <img
         src={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`}
         alt={`Capa do vídeo ${video.titulo}`}

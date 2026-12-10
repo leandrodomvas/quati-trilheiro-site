@@ -16,7 +16,7 @@ const lista = produtosDoVideo(v.slug);
 <Base titulo={v.titulo} descricao={`Os produtos do vídeo "${v.titulo}", com link e preço conferido.`}>
   <TopoPagina titulo={v.titulo} texto={v.resumo} caminho={[{ nome: 'Vídeos', href: '/videos/' }]}>
     {v.youtubeId && (
-      <a class="botao assistir" href={`https://www.youtube.com/watch?v=${v.youtubeId}`} rel="noopener">
+      <a class="botao assistir" href={`https://www.youtube.com/watch?v=${v.youtubeId}`} target="_blank" rel="noopener">
         <Icone nome="play" tamanho={18} /> Assistir no YouTube
       </a>
     )}

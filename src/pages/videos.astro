@@ -13,7 +13,7 @@ const lista = [...videosComProdutos()].reverse();
     <div class="envelope">
       {lista.length === 0 ? (
         <p class="vazio">
-          Ainda não tem vídeo publicado. <a href={site.canal} rel="noopener">Inscreva-se no canal</a> para ver o primeiro.
+          Ainda não tem vídeo publicado. <a href={site.canal} target="_blank" rel="noopener">Inscreva-se no canal</a> para ver o primeiro.
         </p>
       ) : (
         <ul class="lista-videos">
